@@ -20,7 +20,7 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: altnovatrail/.github/.github/workflows/codeql.yml@f1c7e9e6f8245fdbdbc23c4091f3c26350e3a44e # v0.1.33
+    uses: altnovatrail/.github/.github/workflows/codeql.yml@715094abb7c5d6dbcfa37f374ded17621d1288d5 # v0.1.36
     # Go is read from a build, with the Go the toolchain stage of .devcontainer/Dockerfile pins: the
     # archive of go.dev by its ARG GO_VERSION, checked by GO_SHA256_AMD64, which the stage takes from
     # toolchain-core, with no image.

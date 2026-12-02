@@ -2,6 +2,7 @@ package learnermodel
 
 import (
 	"cmp"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -22,15 +23,18 @@ import (
 // graph retired to each skill that replaced it, in full. A module whose entry says it has no
 // current version moves nothing: its evidence waits in the log. Evidence with no answer moves
 // nothing either, and gives a module no state; nor does evidence whose key or skill tags came from
-// AI, or whose provenance is not given or one this version does not know.
+// AI, or whose provenance is not given or one this version does not know. A goal set, which
+// GoalSet gives, is no evidence of a skill or a level: Append gives the state as it was, of
+// StateKind, and the evidence as it is, and reads no graph for it.
 //
 // It refuses, with ErrInvalid:
 //   - a state of a kind outside 1 to StateKind, unless it is the zero State, one not in its
 //     canonical order, one with a skill of a stability below τ₀, and one EncodeState would
 //     refuse;
-//   - evidence of a kind below 1, evidence EncodeEvidence would refuse but for a later kind, and
-//     evidence whose task ID names no module, whose task is not of a difficulty from 1 to 5, or
-//     whose task band or start band is at a place below 1;
+//   - evidence of a kind below 1, evidence EncodeEvidence would refuse but for a later kind — a
+//     goal set GoalSet would not give among it —, and evidence but a goal set whose task ID names
+//     no module, whose task is not of a difficulty from 1 to 5, or whose task band or start band is
+//     at a place below 1;
 //   - a choice without its number of options or with fewer than two, an item with reasons of
 //     submissions that was never submitted, and an item with an answer, in evidence that weighs,
 //     and no slot;
@@ -68,18 +72,61 @@ func Recompute(log []Evidence, g Graphs) (State, error) {
 	return s, nil
 }
 
+// NoBound is the moment of ReplayBefore and GoalBefore that takes every record of the log, whatever
+// its time.
+const NoBound int64 = math.MaxInt64
+
+// ReplayBefore replays the evidence log up to a moment, for the history of the cognitive map: the
+// fold, from the empty state, of the records of log whose time — PracticeTime, of an attempt its
+// last action, of a correction or a goal set when the adult made it — is before the moment, in
+// whole seconds of Unix time, UTC, or of every record with NoBound. It takes them in the order of
+// the log, not of their times, which can go backward, against the graphs of the current versions
+// of the modules, so that the evidence of a skill a graph retired goes to the skills that replaced
+// it, as Recompute gives it. The log is the one api folds: the records it decodes, without the
+// evidence of a package withdrawn for a wrong key.
+//
+// Where Recompute fails on a record Append refuses, ReplayBefore leaves it out and goes on, as api
+// leaves it out when it folds the log into its cache by Append: a graph Append refuses leaves out
+// every record of its module. It refuses nothing and tells nothing of what it left out. So with
+// NoBound, or a moment after every record, it gives the state api's cache holds, and Read of it at
+// the moment gives the state of the skills then — the retention and the review dates among them.
+// It writes nothing anywhere: the state is computed anew from the log at each call.
+func ReplayBefore(log []Evidence, g Graphs, moment int64) State {
+	s := State{Kind: StateKind}
+	checked := map[string]bool{}
+	for _, e := range log {
+		if !before(e.PracticeTime, moment) {
+			continue
+		}
+		if in, err := checkInput(e, g, checked); err == nil {
+			s.append(e, in)
+		}
+	}
+	return s
+}
+
+// before tells whether a record of a time t counts up to a moment: it is before it, or the moment
+// is NoBound.
+func before(t, moment int64) bool {
+	return moment == NoBound || t < moment
+}
+
 // input is evidence as the step reads it, once checked: its module, its items paired with their
-// answers by place, and the module's entry in the graphs.
+// answers by place, and the module's entry in the graphs; or a goal set, which has none of them.
 type input struct {
-	module string
-	items  []item
-	graph  ModuleGraph
+	module  string
+	items   []item
+	graph   ModuleGraph
+	goalSet bool
 }
 
 // append is the step of the fold on s, which it changes in place, and gives the evidence with the
 // start band it took.
 func (s *State) append(e Evidence, in input) Evidence {
 	s.Kind = StateKind
+	if in.goalSet {
+		return e
+	}
 	i, ok := s.moduleIndex(in.module)
 	if ok {
 		e.StartBand = s.Modules[i].StartBand
@@ -193,6 +240,9 @@ func checkInput(e Evidence, g Graphs, checked map[string]bool) (input, error) {
 	}
 	if err := checkEvidenceContent(e); err != nil {
 		return input{}, err
+	}
+	if e.HasGoalSet {
+		return input{goalSet: true}, nil
 	}
 	module, ok := moduleOf(t.ID)
 	if !ok {

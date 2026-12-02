@@ -306,11 +306,20 @@ func readEvidence(b []byte) (Evidence, error) {
 			return boolField(n, seen, &e.LeadingQuestionOnRequest)
 		case fieldEvidenceLevelSetByAdult:
 			return boolField(n, seen, &e.LevelSetByAdult)
+		case fieldEvidenceGoalSet:
+			return message(n, seen, func(b []byte) (err error) {
+				e.HasGoalSet = true
+				e.GoalItems, err = readGoalSet(b)
+				return err
+			})
 		}
 		return nil
 	})
 	if err != nil {
 		return Evidence{}, err
+	}
+	if e.HasGoalSet {
+		return e, goalSetFields(seen, e)
 	}
 	if err := seen.require("evidence", fieldEvidenceKind, fieldEvidenceTaskID, fieldEvidenceTemplate,
 		fieldEvidenceTaskBand, fieldEvidenceDifficulty, fieldEvidenceStartBand, fieldEvidenceKeyProvenance,
@@ -319,10 +328,63 @@ func readEvidence(b []byte) (Evidence, error) {
 		return e, err
 	}
 	// Kind 2 adds field 20 and kind 3 field 21, which every kind from it writes and the kinds before
-	// it do not. A kind below 1 is refused for its kind, by canonicalEvidence.
+	// it do not; kind 4 adds field 22, which only a goal set writes, above. A kind below 1 is
+	// refused for its kind, by canonicalEvidence.
 	return e, kindFields(seen, "evidence", e.Kind, []addedField{
 		{leadingQuestionKind, fieldEvidenceLeadingQuestionOnRequest}, {correctionKind, fieldEvidenceLevelSetByAdult},
 	})
+}
+
+// goalSetWrites is the fields a goal set writes, all of them always: its kind, its time and its
+// items.
+const goalSetWrites = fields(1)<<fieldEvidenceKind | fields(1)<<fieldEvidencePracticeTime | fields(1)<<fieldEvidenceGoalSet
+
+// goalSetFields holds a goal set to what GoalSet's bytes are: its kind, of 4 or later, its time and
+// its items, and no field of an attempt — the non-repeated ones in seen, the lists by their
+// elements read.
+func goalSetFields(seen fields, e Evidence) error {
+	if err := seen.require("a goal set", fieldEvidenceKind, fieldEvidencePracticeTime); err != nil {
+		return err
+	}
+	t := e.Task
+	if seen&^goalSetWrites != 0 || len(t.Primary)+len(t.Supporting)+len(t.Items)+len(e.Traps) > 0 {
+		return errors.New("a goal set with a field of an attempt")
+	}
+	return kindFields(seen, "a goal set", e.Kind, []addedField{{goalKind, fieldEvidenceGoalSet}})
+}
+
+// readGoalSet reads the items of a goal set, in their order, which is the goal's.
+func readGoalSet(b []byte) ([]GoalItem, error) {
+	var items []GoalItem
+	_, err := readMessage(b, func(n int, _ *fields) *reading {
+		if n == fieldGoalSetItems {
+			return element(&items, readGoalItem)
+		}
+		return nil
+	})
+	return items, err
+}
+
+// readGoalItem reads an item of the goal: one of its area and its skill, not empty, as the writer
+// writes it.
+func readGoalItem(b []byte) (GoalItem, error) {
+	var item GoalItem
+	seen, err := readMessage(b, func(n int, seen *fields) *reading {
+		switch n {
+		case fieldGoalItemArea:
+			return stringField(n, seen, &item.Area)
+		case fieldGoalItemSkill:
+			return stringField(n, seen, &item.Skill)
+		}
+		return nil
+	})
+	if err != nil {
+		return GoalItem{}, err
+	}
+	if seen.has(fieldGoalItemArea) == seen.has(fieldGoalItemSkill) || item.Area+item.Skill == "" {
+		return GoalItem{}, errors.New("a goal item that is not one of an area and a skill, or empty")
+	}
+	return item, nil
 }
 
 func readItem(b []byte) (TaskItem, ItemAnswer, error) {

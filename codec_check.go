@@ -41,6 +41,9 @@ func checkEvidenceContent(e Evidence) error {
 	if err := checkCorrection(e); err != nil {
 		return err
 	}
+	if err := checkGoalSet(e); err != nil {
+		return err
+	}
 	answerPlaces := make([]int32, 0, len(e.Items))
 	for _, a := range e.Items {
 		if err := checkAnswer(a); err != nil {
@@ -87,6 +90,62 @@ func checkCorrection(e Evidence) error {
 		e.Outcome != want.Outcome || e.TechniqueOnStep || e.TechniqueOnRequest || e.LeadingQuestionOnRequest ||
 		e.ExplainAgainCount != 0 || e.HasSolutionSeenFact {
 		return invalid("a correction other than LevelCorrection gives, of task " + shownBytes(t.ID))
+	}
+	return nil
+}
+
+// checkGoalSet refuses goal items without HasGoalSet, a goal set in a kind before kind 4, which
+// does not record it, and one that GoalSet does not give, but for its kind: one with any fact of
+// an attempt, the correction's too; and items checkGoalItems refuses.
+func checkGoalSet(e Evidence) error {
+	if !e.HasGoalSet {
+		if len(e.GoalItems) > 0 {
+			return invalid("goal items without HasGoalSet")
+		}
+		return nil
+	}
+	if e.Kind < goalKind {
+		return invalid("a goal set in evidence of kind " + itoa(e.Kind))
+	}
+	t := e.Task
+	if t.ID != "" || t.Template || t.Band != (BandRef{}) || t.Difficulty != 0 || t.KeyProvenance != 0 ||
+		t.SkillTagsProvenance != 0 || len(t.Primary)+len(t.Supporting)+len(t.Items)+len(e.Items)+len(e.Traps) > 0 ||
+		e.StartBand != (BandRef{}) || e.Outcome != (Outcome{}) || e.TechniqueOnStep || e.TechniqueOnRequest ||
+		e.LeadingQuestionOnRequest || e.ExplainAgainCount != 0 || e.SolutionSeenBefore || e.HasSolutionSeenFact ||
+		e.LevelSetByAdult {
+		return invalid("a goal set with a fact of an attempt")
+	}
+	if err := checkGoalItems(e.GoalItems); err != nil {
+		return invalid(err.Error())
+	}
+	return nil
+}
+
+// skillKind is the kind of entry a full skill ID names, `<publisher>/<module>/skill/<ID>`.
+const skillKind = "/skill/"
+
+// checkGoalItems refuses items no goal has — more than three, one twice, one that is not exactly
+// one of an area and a skill, an area or a skill that is no UTF-8, and a skill that is no full skill
+// ID —, before writing and after reading alike. The engine takes the items in turns by their
+// places, so a goal past three items, or with an item twice, has no reading.
+func checkGoalItems(items []GoalItem) error {
+	if len(items) > maxGoalItems {
+		return errors.New("a goal of " + itoa(int32(len(items))) + " items")
+	}
+	for i, item := range items {
+		place := itoa(int32(i + 1))
+		if (item.Area == "") == (item.Skill == "") {
+			return errors.New("goal item " + place + " is not exactly one of an area and a skill")
+		}
+		if !utf8.ValidString(item.Area) || !utf8.ValidString(item.Skill) {
+			return errors.New("goal item " + place + " is no UTF-8")
+		}
+		if module, ok := moduleOf(item.Skill); item.Skill != "" && (!ok || !strings.HasPrefix(item.Skill[len(module):], skillKind)) {
+			return errors.New("goal item " + place + ", " + shownBytes(item.Skill) + ", is no full skill ID")
+		}
+		if slices.Contains(items[:i], item) {
+			return errors.New("goal item " + place + " twice")
+		}
 	}
 	return nil
 }
@@ -274,6 +333,10 @@ func canonicalEvidence(e Evidence) error {
 	t := e.Task
 	if e.Kind < firstKind {
 		return errors.New("evidence of kind " + itoa(e.Kind))
+	}
+	// A goal set has no other list: its reader refused every field of an attempt.
+	if e.HasGoalSet {
+		return checkGoalItems(e.GoalItems)
 	}
 	if err := ascending("primary_skills", t.Primary, strings.Compare); err != nil {
 		return err

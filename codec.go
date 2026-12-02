@@ -19,17 +19,20 @@ import (
 // type and keeps an enum value it does not know as its number, and it refuses bytes cut short, a
 // field of a wrong wire type or written twice, a field its kind writes that is missing, a field a
 // later kind adds in an earlier one — field 20 of evidence in kind 1, field 21 in kinds 1 and 2,
-// fields 9 and 10 of a module in a state of kind 1 —, a value whose flag of presence is missing, a
-// string that is no UTF-8, elements of a repeated field out of their canonical order or twice,
-// and NaN and the infinities. What it accepts, the writer gives back as the same bytes, but for
-// the fields it does not know.
+// field 22 in kinds 1 to 3, fields 9 and 10 of a module in a state of kind 1 —, a goal set with a
+// field of an attempt or with items GoalSet refuses, a goal item of neither or both of its fields, a
+// value whose flag of presence is missing, a string that is no UTF-8, elements of a repeated field
+// out of their canonical order or twice, and NaN and the infinities. What it accepts, the writer
+// gives back as the same bytes, but for the fields it does not know.
 
 // EncodeEvidence gives the bytes of e. It refuses, with ErrInvalid: a kind outside 1 to
 // EvidenceKind; a string that is no UTF-8; a duplicate place, skill or trap; items of the task and
 // answers whose places do not match one for one; a value set without its flag of presence — a
 // rung without HasRung, say; a leading question on request in evidence of kind 1, and a
-// correction in kinds 1 and 2, which do not record them; and a correction with skills, items,
-// traps or the other facts of an attempt, or whose task is not that of LevelCorrection.
+// correction in kinds 1 and 2, and a goal set in kinds 1 to 3, which do not record them; a
+// correction with skills, items, traps or the other facts of an attempt, or whose task is not that
+// of LevelCorrection; and a goal set other than GoalSet gives — with a fact of an attempt, goal
+// items without HasGoalSet, or items GoalSet refuses.
 func EncodeEvidence(e Evidence) ([]byte, error) {
 	if err := checkEvidence(e); err != nil {
 		return nil, err
@@ -123,6 +126,10 @@ func writeTrapCounts(w *wire.Writer, field int, traps []TrapCount) {
 }
 
 func writeEvidence(w *wire.Writer, e Evidence) {
+	if e.HasGoalSet {
+		writeGoalSet(w, e)
+		return
+	}
 	t := e.Task
 	w.Int64(fieldEvidenceKind, int64(e.Kind))
 	w.String(fieldEvidenceTaskID, t.ID)
@@ -168,6 +175,25 @@ func writeEvidence(w *wire.Writer, e Evidence) {
 	if e.Kind >= correctionKind {
 		w.Bool(fieldEvidenceLevelSetByAdult, e.LevelSetByAdult)
 	}
+}
+
+// writeGoalSet writes a goal set: its kind, its time and its items, and none of the fields of an
+// attempt, which every other record writes. The items keep their order, which is the goal's, and
+// a goal with none still writes field 22, empty, which tells it from an attempt.
+func writeGoalSet(w *wire.Writer, e Evidence) {
+	w.Int64(fieldEvidenceKind, int64(e.Kind))
+	w.Int64(fieldEvidencePracticeTime, e.PracticeTime)
+	w.Message(fieldEvidenceGoalSet, func(w *wire.Writer) {
+		for _, item := range e.GoalItems {
+			w.Message(fieldGoalSetItems, func(w *wire.Writer) {
+				if item.Area != "" {
+					w.String(fieldGoalItemArea, item.Area)
+				} else {
+					w.String(fieldGoalItemSkill, item.Skill)
+				}
+			})
+		}
+	})
 }
 
 func writeItem(w *wire.Writer, item TaskItem, a ItemAnswer) {
