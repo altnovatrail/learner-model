@@ -12,8 +12,8 @@ permissions:
 
 # The tag of sim and the SHA of its commit, for the jobs of the gate below, named once here.
 env:
-  SIM_TAG: v0.1.28
-  SIM_COMMIT: 4daee0159bb223852a1763f6ce3ff6cbf43911bd
+  SIM_TAG: v0.1.44
+  SIM_COMMIT: 4406767ecf051f75cafa76b9d797bcc9eb1b788e
 
 # A new push to a pull request cancels its older run; every commit to main is checked.
 concurrency:
