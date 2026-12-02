@@ -48,6 +48,17 @@ type goldenJournal struct {
 	kind   int32
 }
 
+// journal is the log of the journal, of the kind it is kept in.
+func (j goldenJournal) journal() []lm.Evidence {
+	log := j.log()
+	for i := range log {
+		if j.kind != ownKinds {
+			log[i].Kind = j.kind
+		}
+	}
+	return log
+}
+
 func mergeGraphs(gs ...lm.Graphs) lm.Graphs {
 	out := lm.Graphs{}
 	for _, g := range gs {
@@ -395,10 +406,7 @@ func writeGoldenFold(t *testing.T, path string, j goldenJournal, g lm.Graphs) {
 	var out strings.Builder
 	fmt.Fprintf(&out, "# %s\n", j.note)
 	var s lm.State
-	for _, e := range j.log() {
-		if j.kind != ownKinds {
-			e.Kind = j.kind
-		}
+	for _, e := range j.journal() {
 		b, err := lm.EncodeEvidence(e)
 		if err != nil {
 			t.Fatal(err)

@@ -14,6 +14,7 @@
 - takes a task's hardness by its band and its difficulty from 1 to 5 within the band, and starts the learner a band's width below the band to which the module manifest assigns the learner's grade, below the lowest band too. How far apart the bands are and where a learner outside the bands starts is `learner-model`'s;
 - holds the card's three rules in place of calibration: that start a band below, an adult's correction of the module's level — a fact of the evidence log that `api` appends, evidence of kind 3 — and a guard after three failures in a row;
 - gives the form of the goal for the tutor set, the third fact of the evidence log, which `api` appends when an adult sets or removes the goal: evidence of kind 4, its items in order, each an area or a skill, and the time, with no task and no module. The model does not read it — it gives no evidence of a skill and moves no level —; by it a repeat of the engine's choice over the log knows the goal of its moment;
+- replays the log up to a moment and reads the goal for the tutor of a moment, for the history of the cognitive map that `api` gives: the state of a week's end is the fold of the records before it, through the graphs of the current versions, and each item of the goal comes with the time from which it has stood in it without a break; nothing of it is stored, here or as a snapshot of the log;
 - takes guessing into account by the kind of answer, counted by the item's answer slots: 1/k for a choice among k options — by touch or by hand —, 0 for a free answer. In standalone it was hard-wired as 0.2 for five options ([standalone@c6cbeb2](https://github.com/mathtrail/mathtrail-standalone/blob/c6cbeb2/SPEC.md));
 - weighs a piece of evidence by the outcome of the attempt and by key provenance:
   - the step takes the first verdict of each item, while a hint and other help only keep "mastered" from being set;
@@ -136,7 +137,7 @@ The items of the evidence and of the build concern both libraries, and the evide
 
 ## 3. How it is built
 
-Here is what to build. Each subsection below builds what an item above decided: the learner's state and the scale, forgetting, the weights of evidence, knowing an anchor skill, the evidence and the log, and for the build for the device the same bits and the types and the encoding. Below is the library as a whole, and the rules, numbers, examples and sources are in the subsections.
+Here is what to build. Each subsection below builds what an item above decided: the learner's state and the scale, forgetting, the weights of evidence, knowing an anchor skill, the evidence and the log, and for the build for the device the same bits and the types and the encoding; the last builds what the history of the cognitive map, which `api` gives, asks of the library. Below is the library as a whole, and the rules, numbers, examples and sources are in the subsections.
 
 **What it is.** The Go module `github.com/altnovatrail/learner-model` is a library without input or output in `api`'s process: the root with the types and operations, the package `detmath` — exp, log, σ, power and retention —, the internal codec and the `.proto` schema of the evidence and the state. The code imports only Go's standard library and gives the same bits on any build of one version, WebAssembly too.
 
@@ -150,7 +151,8 @@ Here is what to build. Each subsection below builds what an item above decided: 
 1. `BandByGrade` — the start band by the grade from the profile and the bands of the attempt's version; `api` puts it into the evidence;
 2. `Append` — append a piece of evidence to the cache. The state and the evidence with the start band that the appending took, `api` writes in one transaction;
 3. `Read` — for the time of the choice, with the grade and the engine's modules: what the engine and the skill map read, and `Readout.Task` — P of the items of a candidate task;
-4. `Recompute` — a fold of the log from an empty state: on a change of the cache's mark and on a repeat of a choice.
+4. `Recompute` — a fold of the log from an empty state: on a change of the cache's mark and on a repeat of a choice;
+5. `ReplayBefore` and `GoalBefore` — for the history of the cognitive map: the state of the records before a moment, which `Read` reads at that moment, and the goal of the moment with the time of each item, below with the history of the map.
 
 **The step of one piece of evidence** is a function of the state before it, the evidence and the graph of its module, one and the same at appending and at recomputation:
 1. the item's primary skills go by `retired_skills` of the current version's graph: each replacement gets the retired skill's share in full;
@@ -264,7 +266,7 @@ The constants of forgetting are below, with forgetting.
 To change them is a new version, and only through the harness.
 
 **In code**:
-- the operations are `BandByGrade` in `band.go`, `Append` and `Recompute` in `fold.go`. An empty state is the zero `State{}` or a state of kind 1 without modules: `Append` accepts both. `Recompute` is `Append` over the log starting from the second of them — it is what an empty log gives —, and an error names the index of the piece of evidence in the log, from 0. `Recompute` checks a module's graph once per module, and `BandByGrade` rejects an empty list of bands, bands not at places 1, 2, … in order and a band ID twice or not in UTF-8. `NewGraph` rejects bands not by places and an ID twice, but accepts a graph without bands: a module without tasks may have no `bands`, and `Read` gives such an engine's module without a state without a starting point, not as an error;
+- the operations are `BandByGrade` in `band.go`, `Append`, `Recompute` and `ReplayBefore` in `fold.go`. An empty state is the zero `State{}` or a state of kind 1 without modules: `Append` accepts both. `Recompute` is `Append` over the log starting from the second of them — it is what an empty log gives —, and an error names the index of the piece of evidence in the log, from 0. `Recompute` checks a module's graph once per module, and `BandByGrade` rejects an empty list of bands, bands not at places 1, 2, … in order and a band ID twice or not in UTF-8. `NewGraph` rejects bands not by places and an ID twice, but accepts a graph without bands: a module without tasks may have no `bands`, and `Read` gives such an engine's module without a state without a starting point, not as an error;
 - the step is `step.go`: one step per piece of evidence, the step of the weights of evidence — u = 3 / (N + 2), the share 1/J, n and m as sums of weights with the tolerance ε, a failure is less than half correct. The trial series is `trial.go`, the constants and formulas here are `model.go`;
 - `Append` rejects beyond the codec's checks:
   - a task ID that does not name a module;
@@ -672,7 +674,7 @@ The rule is one for appending and recomputation, so it does not set what is appe
 
 **`wrong_key`.** The evidence of attempts on a version withdrawn because of a wrong key `api` cuts off by the package digest before it gives the log. Beyond this the library needs nothing: recomputation is a function of the log that came, and the start band, which the first evidence of a module pins, each following one carries too.
 
-**There is no snapshot.** `api`'s cache — a row per profile with the number of the last evidence taken into account ([api@d896943](https://github.com/altnovatrail/api/blob/d896943/docs/decisions.md)) — is the state at the end of the log. Recomputation is needed only when the cache's mark changes, and a snapshot under the earlier mark is then of no use, and the transfer is not applied to it. Recomputation is linear in the log: a long log recomputes in milliseconds (measurements 11).
+**There is no snapshot.** `api`'s cache — a row per profile with the number of the last evidence taken into account ([api@d896943](https://github.com/altnovatrail/api/blob/d896943/docs/decisions.md)) — is the state at the end of the log. Recomputation is needed only when the cache's mark changes, and a snapshot under the earlier mark is then of no use, and the transfer is not applied to it. Recomputation is linear in the log: a long log recomputes in milliseconds (measurements 11). The replay up to a moment, for the history of the map, is none either: it is computed when read and stored nowhere, below with the history of the map.
 
 **A repeat of the engine's choice** by the log, which the platform requires of every choice:
 1. the state is a recomputation of the log up to the number of the last evidence that the choice keeps: without the evidence marked `wrong_key` in the index of the kept release, by the graphs with the kept digests and with the version of `learner-model` that the choice names;
@@ -839,6 +841,8 @@ Lessons, the pool, lesson runs, the summary of issues and the choice the engine 
 | `LevelCorrection` — an adult's correction | the module, the band set, the start band, the time | the evidence of the correction, kind 3 |
 | `GoalSet` — a goal for the tutor set | its items in order, each an area or a skill, none when removed, the time | the evidence of the goal set, kind 4 |
 | `Recompute` — recompute | the log in order, the graphs | the state |
+| `ReplayBefore` — replay up to a moment | the log in order, the graphs, the moment in seconds or `NoBound` | the state of the records before the moment, without those `Append` refuses |
+| `GoalBefore` — the goal at a moment | the log in order, the moment in seconds or `NoBound` | the items of the goal in force, each with the time from which it has stood in the goal |
 | `Read` — read | the state, the graphs, the time t₀ in seconds, the grade, the engine's modules | for a module, whether the trial series has ended and whether the last evidence was still in it, the band the level stands in and the traps that have no skills with a state; for a skill with practice, the number of pieces of evidence, the time of the last practice, θ + δ, v and the retention at t₀, the traps with the count and the time of the last one; for a mastered one, also the mastery band, the cautious probability with the retention and the review date in seconds or "already"; the starting point of modules without evidence; anchor skills with the state, the reason and the skills that teach them |
 | `Readout.Task` — the P of a candidate task | the task description | the P of each item at t₀, with the retention |
 | codec | evidence or state | bytes, and back |
@@ -883,8 +887,36 @@ An experiment confirmed this: `buf convert` with `use_proto_names=true` turned e
   - the property "the appended equals the recomputed" runs `time` and field 20 on evidence of kinds 1 and 3;
   - the reading — the example of forgetting above through `Read` and `Readout.Task`, the P of the reading equals the P of the step bit for bit, in the series and after it, the rejections and the property on random logs;
   - `goal_test.go`: the golden goal set and a goal removed, what a goal set must be by the writer, `Append` and the reader, and every golden log with goal sets first, in its middle and last, appended and recomputed to the bits it gives without them;
+  - `history_test.go`: the history of the map, below with it;
   - `rules_test.go`: the start below the band of the grade, the band the level stands in at its edges, the correction and its repeat, in the band already, in the series and as the first evidence, what a correction must be and a band above the highest, the guard on single answers, on a choice of two and on pages, its floor, and its state in both kinds of state;
   - the reference `TaskReference` in `task_reference_internal_test.go` — `Task` of the version `v0.1.5`: its checks word for word, and P is `chanceOf` as the step calls it, with R anew and the shares of transfer. `TestTaskIsReference` compares with it P to the bit and the rejections to the word on the prefixes of the golden logs, on the random logs of the property and on the benchmark's pool, with the variants of each task; `TestTaskAllocatesOnce` holds one allocation per call on the pool, and `TestTaskConcurrently` holds calls from several goroutines at once under `-race`. The benchmark is `BenchmarkReadoutTask`, a synthetic module of the form of `olympiad-math` 0.1.1 in four states (measurements 2).
+
+### 3.8. The history of the cognitive map
+
+`api` gives the history of the cognitive map — the state of the skills at the end of each of the last twelve weeks, the current one as at the request, and since when each item of the goal for the tutor has stood in the goal — from the evidence log, by two reads of it, computations without input or output like the rest: `ReplayBefore` in `fold.go` and `GoalBefore` in `evidence.go`.
+
+**`ReplayBefore(log, graphs, moment)`** is the fold, from the empty state, of the records of the log whose time is before the moment, in whole seconds of Unix time, UTC:
+- every record has its time in `practice_time` — of an attempt its last action, of a correction and of a goal set when the adult made it —, so the replay reads every kind alike;
+- the bound is strict: a week runs from midnight on Monday to the next, and a record at that midnight is the next week's;
+- the records go in the order of the log, as the fold takes them, not of their times, which can go backward: a sort by time would give a week a state no fold of the log ever had;
+- they are read through the graphs of the current versions with `retired_skills`, as the cache is: a week before a major version shows the evidence of a retired skill on the skills that replaced it, so every week is of one map;
+- unlike `Recompute`, which fails on a record `Append` refuses, it leaves such a record out and goes on, as `api` leaves it out when it folds the log into its cache by `Append`, step by step: evidence of a module with no entry in the graphs, a task off the scale, a record of no kind, a goal set of a form it refuses. It refuses nothing, since one such record would take the profile's history away; `Recompute` keeps its errors, for the tests, `sim` and a repeat of a choice need a log that folds whole to fail when it does not;
+- so with `NoBound`, the moment that takes every record whatever its time, or with a moment past every record, it gives the state of `api`'s cache, and the current week, read at the request, is the map of the same request. `api` passes `NoBound` for the current week, since a strict bound at the request would leave out a record of its own second;
+- the state of a week's end is read by `Read` at that moment: the retention, the review dates and whether a review is due are as at that moment, for reading is where the time enters, and the fold leaves nothing of it in the state.
+
+**`GoalBefore(log, moment)`** is the goal for the tutor in force at the moment:
+- the items of the last goal set of the log, in the order of the log, whose time is before the moment, or of the last one with `NoBound`; none when there is no goal set before it or the last one is empty, the goal removed;
+- each item with the time of the goal set from which it has stood in the goal without a break: a goal set that only reorders the items keeps their times, and an item removed and set again has the time it was set again, so the map shows how long each item has been worked toward;
+- an item is the same item by its area or its skill as written: one whose skill was retired, or whose module is gone, keeps its time, and which skills it leads to is the engine's. It reads no graph, and leaves out a goal set `Append` refuses, as the replay does.
+
+**No snapshot.** Neither read is stored: the replay is computed when the history is read, from the empty state, and `api` keeps what it gives only as a cache of the log, under the cache's mark, rebuilt from the log and never folded on from — with times that go backward, a week folded on from the week before is not the replay. So what the absence of snapshots keeps holds: the log is the one truth, no stored state can diverge from it, and nothing needs rebuilding under a new mark but the cache. A week costs a fold of the log up to it, linear in the log as recomputation is (measurements 11).
+
+**How the tests check it** — `history_test.go`:
+- a week in the middle of each golden log gives `Recompute` of the records before it — of the log before it where the times only grow —, a record at the moment falls to the next week, and with no bound, or past every record, the replay is the state of the whole log and of `api`'s fold;
+- random logs whose times go backward, at random moments, give `Recompute` of the records before the moment;
+- a retired skill before the moment goes to its replacements by the current graph;
+- records `Append` refuses are left out, where `Recompute` fails;
+- the goal through a reordering, a removal and a return of an item, a goal removed and a new one, a refused goal set, goal sets whose times go backward, a log decoded from its bytes, and logs with no goal set.
 
 ## 4. Sources
 

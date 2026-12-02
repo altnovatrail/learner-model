@@ -94,12 +94,7 @@ func TestGoalSetMovesNothing(t *testing.T) {
 	for _, j := range goldenJournals {
 		t.Run(j.name, func(t *testing.T) {
 			g := j.graphs(t)
-			log := j.log()
-			for i := range log {
-				if j.kind != ownKinds {
-					log[i].Kind = j.kind
-				}
-			}
+			log := j.journal()
 			want, err := lm.Recompute(log, g)
 			if err != nil {
 				t.Fatal(err)

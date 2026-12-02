@@ -1,5 +1,7 @@
 package learnermodel
 
+import "slices"
+
 // EvidenceKind is the kind of evidence this version writes. It reads every kind up to it, and a
 // later one too, skipping what it does not know. Kind 2 adds LeadingQuestionOnRequest, which
 // kind 1 does not record, kind 3 LevelSetByAdult, which kinds 1 and 2 do not, and kind 4 the goal
@@ -176,4 +178,43 @@ func LevelCorrection(module string, band, start BandRef, at int64) Evidence {
 // task names no module —, so that it never reads it as an attempt.
 func GoalSet(items []GoalItem, at int64) Evidence {
 	return Evidence{Kind: EvidenceKind, PracticeTime: at, HasGoalSet: true, GoalItems: items}
+}
+
+// GoalItemSince is an item of the goal for the tutor and since when it has stood in the goal
+// without a break: SetAt is the time of the goal set that put it there, in whole seconds of Unix
+// time, UTC.
+type GoalItemSince struct {
+	Item  GoalItem
+	SetAt int64
+}
+
+// GoalBefore reads the goal for the tutor in force at a moment from the evidence log: the items of
+// the last goal set of log, in the order of the log, whose time is before the moment, in whole
+// seconds of Unix time, UTC, or of the last one with NoBound; each item with the time of the goal
+// set from which it has stood in the goal without a break, so that a goal set that only reorders
+// the items keeps their times, and an item removed and set again has the time it was set again.
+// With no goal set before the moment, or the last one empty — the goal removed —, there is no goal
+// and it gives none. It reads only the goal sets of the log, as ReplayBefore takes the records, and
+// leaves out a goal set Append refuses; it reads no graph, and an item stays as it was set, its
+// skill retired or its module gone too. It writes nothing anywhere.
+func GoalBefore(log []Evidence, moment int64) []GoalItemSince {
+	var goal []GoalItemSince
+	for _, e := range log {
+		if !e.HasGoalSet || !before(e.PracticeTime, moment) {
+			continue
+		}
+		if _, err := checkInput(e, nil, nil); err != nil {
+			continue
+		}
+		var next []GoalItemSince
+		for _, it := range e.GoalItems {
+			since := e.PracticeTime
+			if i := slices.IndexFunc(goal, func(g GoalItemSince) bool { return g.Item == it }); i >= 0 {
+				since = goal[i].SetAt
+			}
+			next = append(next, GoalItemSince{Item: it, SetAt: since})
+		}
+		goal = next
+	}
+	return goal
 }

@@ -2,6 +2,7 @@ package learnermodel
 
 import (
 	"cmp"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -69,6 +70,45 @@ func Recompute(log []Evidence, g Graphs) (State, error) {
 		s.append(e, in)
 	}
 	return s, nil
+}
+
+// NoBound is the moment of ReplayBefore and GoalBefore that takes every record of the log, whatever
+// its time.
+const NoBound int64 = math.MaxInt64
+
+// ReplayBefore replays the evidence log up to a moment, for the history of the cognitive map: the
+// fold, from the empty state, of the records of log whose time — PracticeTime, of an attempt its
+// last action, of a correction or a goal set when the adult made it — is before the moment, in
+// whole seconds of Unix time, UTC, or of every record with NoBound. It takes them in the order of
+// the log, not of their times, which can go backward, against the graphs of the current versions
+// of the modules, so that the evidence of a skill a graph retired goes to the skills that replaced
+// it, as Recompute gives it. The log is the one api folds: the records it decodes, without the
+// evidence of a package withdrawn for a wrong key.
+//
+// Where Recompute fails on a record Append refuses, ReplayBefore leaves it out and goes on, as api
+// leaves it out when it folds the log into its cache by Append: a graph Append refuses leaves out
+// every record of its module. It refuses nothing and tells nothing of what it left out. So with
+// NoBound, or a moment after every record, it gives the state api's cache holds, and Read of it at
+// the moment gives the state of the skills then — the retention and the review dates among them.
+// It writes nothing anywhere: the state is computed anew from the log at each call.
+func ReplayBefore(log []Evidence, g Graphs, moment int64) State {
+	s := State{Kind: StateKind}
+	checked := map[string]bool{}
+	for _, e := range log {
+		if !before(e.PracticeTime, moment) {
+			continue
+		}
+		if in, err := checkInput(e, g, checked); err == nil {
+			s.append(e, in)
+		}
+	}
+	return s
+}
+
+// before tells whether a record of a time t counts up to a moment: it is before it, or the moment
+// is NoBound.
+func before(t, moment int64) bool {
+	return moment == NoBound || t < moment
 }
 
 // input is evidence as the step reads it, once checked: its module, its items paired with their

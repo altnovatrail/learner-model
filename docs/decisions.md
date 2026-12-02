@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md), and a measurement its record of [measurements.md](measurements.md). An entry that still has dated amendments is rewritten whole, its amendments folded in, when a task touches it.
 >
-> The repository was set up on 2026-10-19 from the template of `spec` v0.1.0; a move to a tag of `spec` is its commit, with no entry here; an entry of such a move written before this rule keeps its number as one sentence, since the numbers go without gaps, and holds no decision. How it comes to differ from the template — the tools in the devcontainer, the rules in RUN.md — is recorded here as a decision. Next number — R50.
+> The repository was set up on 2026-10-19 from the template of `spec` v0.1.0; a move to a tag of `spec` is its commit, with no entry here; an entry of such a move written before this rule keeps its number as one sentence, since the numbers go without gaps, and holds no decision. How it comes to differ from the template — the tools in the devcontainer, the rules in RUN.md — is recorded here as a decision. Next number — R51.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -851,3 +851,25 @@ The numbers of the start (Д5) and ρ and τ₀ (Д6, Д7) were not explored: th
 - attempts kept at kind 3 and kind 4 for goal sets alone — `EvidenceKind` would no longer be the kind the version writes.
 
 — *Consequence:* what the model computes does not change, and the gate keeps its numbers. — `evidence.go`, `codec.go`, `codec_read.go`, `codec_check.go`, `codec_fields.go`, `fold.go`; `proto/novatrail/learnermodel/v1/evidence.proto`; `testdata/wire/` — the goal set `goal.binpb`, and the evidence and the correction of kind 4; `goal_test.go`, `codec_test.go`; the `justfile`; [architecture.md](architecture.md); CLAUDE.md; `docs/decisions.md`.
+
+## The history of the cognitive map
+
+**R50. For the history of the cognitive map the library gives two reads of the log, `ReplayBefore(log, graphs, moment)` and `GoalBefore(log, moment)`. The replay is the fold, from the empty state, of the records whose time, `practice_time`, is before the moment, in the order of the log, through the graphs of the current versions with `retired_skills`, leaving out a record `Append` refuses, as `api`'s fold of the log leaves it out; `Read` reads it at that moment. The goal at a moment is the last goal set before it, each item with the time of the goal set from which it has stood in the goal without a break: a goal set that only reorders the items keeps their times, an item set again takes the time it was set again, and an empty goal set is no goal. `NoBound` takes every record. Neither read is stored: the replay is computed when read, and is no snapshot.** How they are built is in [architecture.md](architecture.md), with the history of the map.
+
+— *Why:*
+- `spec`'s contract gives each week the state of its skills at its end, each piece of evidence read through the current version of its module, and the current week as at the request; that week must be the map of the request, which reads the state `api` folded by `Append`, step by step, leaving out what its version refuses. A replay that leaves out the same records gives that state bit for bit with no bound; one that failed would take a profile's whole history away for one record.
+- The order of the log, not of the times: it is the order of the fold, and the times of practice can go backward, so a sort by time would give a week a state no fold of the log ever had.
+- The bound is strict, for a week runs from one midnight on Monday to the next and a record at that midnight is the next week's; `NoBound`, for a strict bound at the request would leave out a record of its own second.
+- Every record has its time in one field, `practice_time`, so the replay and the goal read every kind alike.
+- The replay keeps what the absence of snapshots keeps: the library stores nothing, and `api` keeps the result only as a cache of the log, under the cache's mark, rebuilt from the log and never folded on from, so the log stays the one truth and no stored state can diverge from it.
+- An item's own time: the map shows how long each item has been worked toward, and a goal set that only reorders the items is no new start for them.
+
+— *Rejected:*
+- `Recompute` with a moment — it fails on a record `Append` refuses, and `api` would have to know what the library refuses; such records left out by `Recompute` too — the tests, `sim` and a repeat of a choice need a log that does not fold whole to fail;
+- the records sorted by time before the fold — a state no fold of the log had, and the current week would not be the map;
+- a bound by the number of a record in place of a time — a week ends at a moment, and `api` would first have to find the last number before it; a log cut by number, as a repeat of a choice cuts it, `api` passes with `NoBound`;
+- the weeks' states stored as the history, or a week folded on from the week before — a snapshot by another name, rebuilt under each new mark, and with times that go backward folding on gives another state;
+- an inclusive bound — a record at midnight on Monday, which begins the next week, would show in the week before;
+- each item's time as the time of the last goal set — a reorder would start every item anew.
+
+— *Consequence:* what the model computes does not change, and the gate keeps its numbers. — `fold.go`, `evidence.go`; `history_test.go`; [architecture.md](architecture.md); `docs/decisions.md`.
