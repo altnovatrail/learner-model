@@ -483,6 +483,7 @@ func normalEvidence(e lm.Evidence) lm.Evidence {
 	for i := range e.Items {
 		e.Items[i].Unverdicted = orNil(e.Items[i].Unverdicted)
 	}
+	e.GoalItems = orNil(e.GoalItems)
 	e.Traps = orNil(slices.Clone(e.Traps))
 	slices.SortFunc(e.Traps, func(a, b lm.FoundTrap) int { return strings.Compare(a.ID, b.ID) })
 	for i := range e.Traps {
@@ -749,6 +750,8 @@ func TestEveryFieldStrict(t *testing.T) {
 	}{
 		{"evidence", e, func(b []byte) error { _, err := lm.DecodeEvidence(b); return err }, evidenceRepeated},
 		{"state", s, func(b []byte) error { _, err := lm.DecodeState(b); return err }, stateRepeated},
+		// An item of a goal twice is refused as a goal no writer gives.
+		{"goal", goalBytes(t, goldenGoal()), func(b []byte) error { _, err := lm.DecodeEvidence(b); return err }, nil},
 	} {
 		for _, m := range mutations(c.b, "", nil) {
 			err := c.read(m.bytes)
@@ -939,18 +942,18 @@ func TestStrictValues(t *testing.T) {
 		}
 	}
 	for name, b := range map[string][]byte{
-		"skills out of order":     slices.Concat(evidenceTop(), []byte{0x3a, 0x01, 'a'}),
-		"a skill of no UTF-8":     slices.Concat(evidenceTop(), []byte{0x3a, 0x01, 0xff}),
-		"field 9 without 8":       slices.Concat(evidenceTop(), []byte{0x92, 0x01, 0x08, 0x08, 0x01, 0x10, 0x00, 0x30, 0x00, 0x48, 0x01}),
-		"kind 0":                  slices.Concat([]byte{0x08, 0x00}, evidenceTop()[codecKindFieldLen:]),
-		"items out of order":      slices.Concat(evidenceTop(), item(2), item(1)),
-		"an item place twice":     slices.Concat(evidenceTop(), item(1), item(1)),
-		"two traps, unordered":    slices.Concat(evidenceTop(), []byte{0x9a, 0x01, 0x03, 0x0a, 0x01, 'b', 0x9a, 0x01, 0x03, 0x0a, 0x01, 'a'}),
-		"kind 3 without field 21": bytes.TrimSuffix(evidenceTop(), correctionField),
-		"kind 2 without field 20": bytes.TrimSuffix(kindTop(codecLeadingQuestionKind), leadingField),
-		"kind 1 with field 20":    slices.Concat(kindTop(lm.FirstKind), []byte{0xa0, 0x01, 0x00}),
-		"kind 2 with field 21":    slices.Concat(kindTop(codecLeadingQuestionKind), correctionField),
-		"kind 1 with field 21":    slices.Concat(kindTop(lm.FirstKind), correctionField),
+		"skills out of order":              slices.Concat(evidenceTop(), []byte{0x3a, 0x01, 'a'}),
+		"a skill of no UTF-8":              slices.Concat(evidenceTop(), []byte{0x3a, 0x01, 0xff}),
+		"field 9 without 8":                slices.Concat(evidenceTop(), []byte{0x92, 0x01, 0x08, 0x08, 0x01, 0x10, 0x00, 0x30, 0x00, 0x48, 0x01}),
+		"kind 0":                           slices.Concat([]byte{0x08, 0x00}, evidenceTop()[codecKindFieldLen:]),
+		"items out of order":               slices.Concat(evidenceTop(), item(2), item(1)),
+		"an item place twice":              slices.Concat(evidenceTop(), item(1), item(1)),
+		"two traps, unordered":             slices.Concat(evidenceTop(), []byte{0x9a, 0x01, 0x03, 0x0a, 0x01, 'b', 0x9a, 0x01, 0x03, 0x0a, 0x01, 'a'}),
+		"the latest kind without field 21": bytes.TrimSuffix(evidenceTop(), correctionField),
+		"kind 2 without field 20":          bytes.TrimSuffix(kindTop(codecLeadingQuestionKind), leadingField),
+		"kind 1 with field 20":             slices.Concat(kindTop(lm.FirstKind), []byte{0xa0, 0x01, 0x00}),
+		"kind 2 with field 21":             slices.Concat(kindTop(codecLeadingQuestionKind), correctionField),
+		"kind 1 with field 21":             slices.Concat(kindTop(lm.FirstKind), correctionField),
 	} {
 		if _, err := lm.DecodeEvidence(b); !errors.Is(err, lm.ErrCorrupt) {
 			t.Errorf("evidence with %s: %v, not ErrCorrupt", name, err)
@@ -960,7 +963,7 @@ func TestStrictValues(t *testing.T) {
 		t.Errorf("two items in order: %v", err)
 	}
 	if !bytes.HasSuffix(evidenceTop(), slices.Concat(leadingField, correctionField)) {
-		t.Errorf("the top of kind 3 does not end with field 20 set and field 21: %x", evidenceTop())
+		t.Errorf("the top of the latest kind does not end with field 20 set and field 21: %x", evidenceTop())
 	}
 	if !bytes.HasSuffix(kindTop(codecLeadingQuestionKind), leadingField) {
 		t.Errorf("the top of kind 2 does not end with field 20 set: %x", kindTop(codecLeadingQuestionKind))

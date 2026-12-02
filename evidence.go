@@ -2,8 +2,11 @@ package learnermodel
 
 // EvidenceKind is the kind of evidence this version writes. It reads every kind up to it, and a
 // later one too, skipping what it does not know. Kind 2 adds LeadingQuestionOnRequest, which
-// kind 1 does not record, and kind 3 LevelSetByAdult, which kinds 1 and 2 do not.
-const EvidenceKind = 3
+// kind 1 does not record, kind 3 LevelSetByAdult, which kinds 1 and 2 do not, and kind 4 the goal
+// set, HasGoalSet and GoalItems, which only a goal set writes. A goal set is the one record an
+// earlier version refuses rather than reads: it names no task, and a version before kind 4
+// requires one.
+const EvidenceKind = 4
 
 // firstKind is the first kind of evidence and of state: a kind below it is no kind.
 const firstKind = 1
@@ -15,6 +18,13 @@ const leadingQuestionKind = 2
 // correctionKind is the kind that adds LevelSetByAdult, field 21, as leadingQuestionKind adds
 // field 20.
 const correctionKind = 3
+
+// goalKind is the kind that adds the goal set, field 22: a goal set is of this kind or later, and
+// the reader refuses field 22 below it. Unlike fields 20 and 21, only a goal set writes it.
+const goalKind = 4
+
+// maxGoalItems is the most items a goal for the tutor has.
+const maxGoalItems = 3
 
 // OutcomeKind is how an attempt ended. A value this version does not know is kept as its number and
 // weighs nothing.
@@ -86,13 +96,16 @@ type FoundTrap struct {
 }
 
 // Evidence is the evidence of one finished attempt: its observations, not the model's conclusions,
-// so that a later version recomputes the state from it.
+// so that a later version recomputes the state from it. Two records of the log are no attempt but
+// take its form: an adult's correction of a module's level, LevelCorrection, and a goal for the
+// tutor set, GoalSet.
 type Evidence struct {
 	Kind      int32
 	Task      Task
 	StartBand BandRef
 	Outcome   Outcome
-	// PracticeTime is the time of the attempt's last action, in whole seconds of Unix time, UTC.
+	// PracticeTime is the time of the attempt's last action, in whole seconds of Unix time, UTC; of a
+	// correction or a goal set, when the adult made it.
 	PracticeTime       int64
 	TechniqueOnStep    bool
 	TechniqueOnRequest bool
@@ -110,6 +123,18 @@ type Evidence struct {
 	// module's level, as LevelCorrection gives it. Kinds 1 and 2 do not record it, and it is
 	// false there.
 	LevelSetByAdult bool
+	// HasGoalSet tells that the evidence is no attempt but a goal for the tutor set, as GoalSet
+	// gives it, and GoalItems are its items in order, none when the goal was removed. Kinds 1 to 3
+	// do not record it.
+	HasGoalSet bool
+	GoalItems  []GoalItem
+}
+
+// GoalItem is an item of the goal for the tutor: an area, by its code in the module format's
+// closed list, or a skill, by its full ID. Exactly one of the two is set.
+type GoalItem struct {
+	Area  string
+	Skill string
 }
 
 // levelKind is the kind of entry the ID of a correction's task names in place of a task's: no
@@ -137,4 +162,18 @@ func LevelCorrection(module string, band, start BandRef, at int64) Evidence {
 		PracticeTime:    at,
 		LevelSetByAdult: true,
 	}
+}
+
+// GoalSet gives the evidence of a goal for the tutor set: its items in order, the first the most
+// important, none when the goal is removed, at a time in whole seconds of Unix time, UTC. It names
+// no task, no module and no band, and holds nothing of an attempt: the model does not read it, and
+// Append and Recompute take it and move nothing, with no graph; what the goal was at a moment is
+// read from these records of the log. EncodeEvidence and Append refuse, and DecodeEvidence reads
+// as corrupt, more than three items, an item twice, an item that is neither an area nor a skill or
+// is both, and a skill that is no full skill ID, `<publisher>/<module>/skill/<ID>`: whether an area
+// is on the format's list, and a skill in a graph, api checks. A version before kind 4 refuses the
+// record — DecodeEvidence with ErrCorrupt, for it lacks a task, and Append with ErrInvalid, for its
+// task names no module —, so that it never reads it as an attempt.
+func GoalSet(items []GoalItem, at int64) Evidence {
+	return Evidence{Kind: EvidenceKind, PracticeTime: at, HasGoalSet: true, GoalItems: items}
 }

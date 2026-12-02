@@ -22,15 +22,18 @@ import (
 // graph retired to each skill that replaced it, in full. A module whose entry says it has no
 // current version moves nothing: its evidence waits in the log. Evidence with no answer moves
 // nothing either, and gives a module no state; nor does evidence whose key or skill tags came from
-// AI, or whose provenance is not given or one this version does not know.
+// AI, or whose provenance is not given or one this version does not know. A goal set, which
+// GoalSet gives, is no evidence of a skill or a level: Append gives the state as it was, of
+// StateKind, and the evidence as it is, and reads no graph for it.
 //
 // It refuses, with ErrInvalid:
 //   - a state of a kind outside 1 to StateKind, unless it is the zero State, one not in its
 //     canonical order, one with a skill of a stability below τ₀, and one EncodeState would
 //     refuse;
-//   - evidence of a kind below 1, evidence EncodeEvidence would refuse but for a later kind, and
-//     evidence whose task ID names no module, whose task is not of a difficulty from 1 to 5, or
-//     whose task band or start band is at a place below 1;
+//   - evidence of a kind below 1, evidence EncodeEvidence would refuse but for a later kind — a
+//     goal set GoalSet would not give among it —, and evidence but a goal set whose task ID names
+//     no module, whose task is not of a difficulty from 1 to 5, or whose task band or start band is
+//     at a place below 1;
 //   - a choice without its number of options or with fewer than two, an item with reasons of
 //     submissions that was never submitted, and an item with an answer, in evidence that weighs,
 //     and no slot;
@@ -69,17 +72,21 @@ func Recompute(log []Evidence, g Graphs) (State, error) {
 }
 
 // input is evidence as the step reads it, once checked: its module, its items paired with their
-// answers by place, and the module's entry in the graphs.
+// answers by place, and the module's entry in the graphs; or a goal set, which has none of them.
 type input struct {
-	module string
-	items  []item
-	graph  ModuleGraph
+	module  string
+	items   []item
+	graph   ModuleGraph
+	goalSet bool
 }
 
 // append is the step of the fold on s, which it changes in place, and gives the evidence with the
 // start band it took.
 func (s *State) append(e Evidence, in input) Evidence {
 	s.Kind = StateKind
+	if in.goalSet {
+		return e
+	}
 	i, ok := s.moduleIndex(in.module)
 	if ok {
 		e.StartBand = s.Modules[i].StartBand
@@ -193,6 +200,9 @@ func checkInput(e Evidence, g Graphs, checked map[string]bool) (input, error) {
 	}
 	if err := checkEvidenceContent(e); err != nil {
 		return input{}, err
+	}
+	if e.HasGoalSet {
+		return input{goalSet: true}, nil
 	}
 	module, ok := moduleOf(t.ID)
 	if !ok {

@@ -46,6 +46,16 @@ const (
 	fieldEvidenceTraps                    = 19
 	fieldEvidenceLeadingQuestionOnRequest = 20
 	fieldEvidenceLevelSetByAdult          = 21
+	fieldEvidenceGoalSet                  = 22
+)
+
+// GoalSet.
+const fieldGoalSetItems = 1
+
+// GoalItem.
+const (
+	fieldGoalItemArea  = 1
+	fieldGoalItemSkill = 2
 )
 
 // ItemEvidence.
