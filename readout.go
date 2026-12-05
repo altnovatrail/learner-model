@@ -110,8 +110,9 @@ type AnchorReadout struct {
 	Teachers []TeacherReadout // ordered by skill ID byte by byte
 }
 
-// Readout is what reading the state at t₀ gives. It keeps what Task needs: a copy of the state,
-// the graphs, t₀ and the grade.
+// Readout is what reading the state at t₀ gives. It keeps what Task and SkillLevel need: a copy
+// of the state, the graphs, t₀ and the grade. Both only read it, so that either may be called
+// while another call runs.
 type Readout struct {
 	Modules []ModuleReadout // ordered by module ID byte by byte
 	Anchors []AnchorReadout // ordered by anchor ID byte by byte
@@ -153,8 +154,8 @@ const anchorPrefix = "core."
 // Read reads a state — the cache api keeps — at the time at, in whole seconds of Unix time, UTC,
 // for a learner of a grade, against the graphs of the current versions of the modules and the
 // modules of the engine: those connected and fit for the learner, whose graphs the engine gets.
-// g gives an entry to every module of the state and of the engine; the Readout keeps g for Task,
-// and the caller changes neither while it reads.
+// g gives an entry to every module of the state and of the engine; the Readout keeps g for Task
+// and SkillLevel, and the caller changes neither while it reads.
 //
 // Modules are the modules of the state and of the engine. A module with a state gives its start
 // band, the two flags of the trial series and its skills; a module of the engine with no state
