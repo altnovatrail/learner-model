@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md), and a measurement its record of [measurements.md](measurements.md). An entry that still has dated amendments is rewritten whole, its amendments folded in, when a task touches it.
 >
-> The repository was set up on 2026-10-19 from the template of `spec` v0.1.0; a move to a tag of `spec` is its commit, with no entry here; an entry of such a move written before this rule keeps its number as one sentence, since the numbers go without gaps, and holds no decision. How it comes to differ from the template — the tools in the devcontainer, the rules in RUN.md — is recorded here as a decision. Next number — R51.
+> The repository was set up on 2026-10-19 from the template of `spec` v0.1.0; a move to a tag of `spec` is its commit, with no entry here; an entry of such a move written before this rule keeps its number as one sentence, since the numbers go without gaps, and holds no decision. How it comes to differ from the template — the tools in the devcontainer, the rules in RUN.md — is recorded here as a decision. Next number — R52.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -873,3 +873,19 @@ The numbers of the start (Д5) and ρ and τ₀ (Д6, Д7) were not explored: th
 - each item's time as the time of the last goal set — a reorder would start every item anew.
 
 — *Consequence:* what the model computes does not change, and the gate keeps its numbers. — `fold.go`, `evidence.go`; `history_test.go`; [architecture.md](architecture.md); `docs/decisions.md`.
+
+## The level of a skill
+
+**R51. The library gives a skill's level, `Readout.SkillLevel(module, skill)`: the band the model would master the skill at now by the module's level, not the band it is mastered at — of the bands the skill is taught at, the highest not above the band the module's level stands in, else the lowest, so too when the level stands below the lowest band — and the chance of a right answer to that band's middle task by the skill's estimate θ + δ, without guessing or forgetting, σ(θ + δ − β), with the same chance at θ + δ ∓ √v. None for a skill without practice, a module without a state or a current version, and a skill the current version does not assess with a verdict or teach at a band. It reads the state and the graph `Read` took, adds nothing to the state, the log or the codec, and changes nothing the model computes.** How it is built is in [architecture.md](architecture.md), with the reading.
+
+— *Why:*
+- `spec`'s contract of the profile of abilities gives a skill's level as 100 times this chance, and `api` computes the profile; the band and β stand on the scale's constants — the step of the bands, the middle difficulty —, which are this version's, so a function of the library keeps `api`'s level the model's when a version changes them.
+- A method of `Readout`: `api` reads the profile both at the request and at the start of the window, from a replay read at that moment, and the reading already holds the state and the checked graphs of both.
+- `detmath.Sigmoid` and `math.Sqrt`, as the rest of the reading, so the level has the same bits on every build.
+
+— *Rejected:*
+- the scale's constants copied into `api` — they would drift from the model's with a new version, unseen by `sim`'s gate;
+- a new field of `SkillReadout` — every reader of `Read` would pay for a value only the profile needs;
+- pure functions of the band's place and of the chance — `api` would join the module's band, the skill's bands and its reading itself, a rule of the model spread over two repositories.
+
+— *Consequence:* what the model computes does not change, and the gate keeps its numbers; a minor version. — `level.go`; `level_test.go`, `level_internal_test.go`; [architecture.md](architecture.md); `docs/decisions.md`.
