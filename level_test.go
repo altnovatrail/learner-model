@@ -11,7 +11,7 @@ import (
 // The level of a skill, Readout.SkillLevel. Every value here is synthetic.
 
 // levelGraph is olympiad maths on the ladder of three bands: a is taught at bands 1 and 3, b at
-// none, c and d at band 2, the essay e, with a rubric, at band 2 too, and old is retired, replaced
+// none, c and d at band 2, e, without a verdict, at band 2 too, and old is retired, replaced
 // by a.
 func levelGraph(t *testing.T) lm.Graph {
 	t.Helper()
@@ -20,7 +20,7 @@ func levelGraph(t *testing.T) lm.Graph {
 		{ID: topic("b"), Assessability: lm.AssessabilityVerdict},
 		{ID: topic("c"), Assessability: lm.AssessabilityVerdict},
 		{ID: topic("d"), Assessability: lm.AssessabilityVerdict},
-		{ID: topic("e"), Assessability: lm.AssessabilityRubric},
+		{ID: topic("e"), Assessability: lm.AssessabilityNone},
 	}, []lm.RetiredSkill{{ID: topic("old"), ReplacedBy: []string{topic("a")}}}, []lm.Task{
 		{ID: olympiad + "/task/one", Band: ladderBand(1), Difficulty: 2, Primary: []string{topic("a")}},
 		{ID: olympiad + "/task/three", Band: ladderBand(3), Difficulty: 4, Primary: []string{topic("a")}},
@@ -32,7 +32,7 @@ func levelGraph(t *testing.T) lm.Graph {
 	return g
 }
 
-// levelState is a state of olympiad maths at a level, with practice of a, b, c, the essay e — as
+// levelState is a state of olympiad maths at a level, with practice of a, b, c, e — as
 // an earlier version may have left it with a verdict — and the retired old.
 func levelState(level float64) lm.State {
 	sk := func(name string, correction float64) lm.SkillState {
@@ -113,7 +113,7 @@ func TestSkillLevelNone(t *testing.T) {
 		{"a retired skill", olympiad, topic("old")},
 		{"a skill with no practice", olympiad, topic("d")},
 		{"a skill with no practice and none in the graph", olympiad, topic("z")},
-		{"a skill now with a rubric", olympiad, topic("e")},
+		{"a skill now without a verdict", olympiad, topic("e")},
 		{"a module with no state", school, schoolSkill("division")},
 	} {
 		if got, ok := r.SkillLevel(c.module, c.skill); ok {

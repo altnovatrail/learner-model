@@ -114,7 +114,7 @@ func olympiadLog() []lm.Evidence {
 }
 
 // workbookLog is pages of the workbook: two primary skills on every item, J = 2, an item that
-// names its own skill, one with a rubric, items with no answer and a failed page; a page after a
+// names its own skill, one without a verdict, items with no answer and a failed page; a page after a
 // hint, one with the solution shown, one with the technique on request, and traps found.
 func workbookLog() []lm.Evidence {
 	// The pages with something of their own, by their index in the log.
@@ -132,7 +132,7 @@ func workbookLog() []lm.Evidence {
 		p.primary, p.at = both, foldLogStart+int64(day*i)
 		e := page(p)
 		e.Task.Items[0].OwnSkills, e.Task.Items[0].Primary = true, []string{skill("addition")}
-		e.Task.Items[1].OwnSkills, e.Task.Items[1].Primary = true, []string{skill("essay")}
+		e.Task.Items[1].OwnSkills, e.Task.Items[1].Primary = true, []string{skill("drawing")}
 		e.Items[p.items-1].HasFirstVerdict, e.Items[p.items-1].FirstVerdict, e.Items[p.items-1].Submitted = false, 0, false
 		switch i {
 		case afterHintPage: // the items first answered after the rung are with help

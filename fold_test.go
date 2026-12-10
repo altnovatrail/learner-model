@@ -25,7 +25,7 @@ type world struct {
 type worldModule struct {
 	id     string
 	bands  []lm.Band
-	skills []string // the IDs evidence may name: skills with a verdict, one with a rubric, one unknown, retired ones
+	skills []string // the IDs evidence may name: skills with a verdict, one without a verdict, one unknown, retired ones
 }
 
 func newWorld(t *testing.T, r *rand.Rand) world {
@@ -69,10 +69,10 @@ func newWorld(t *testing.T, r *rand.Rand) world {
 					Difficulty: lm.MiddleDifficulty, Primary: []string{sid}})
 			}
 		}
-		skills = append(skills, lm.Skill{ID: id + "/skill/essay", Assessability: lm.AssessabilityRubric})
-		mod.skills = append(mod.skills, id+"/skill/essay", id+"/skill/unknown")
+		skills = append(skills, lm.Skill{ID: id + "/skill/drawing", Assessability: lm.AssessabilityNone})
+		mod.skills = append(mod.skills, id+"/skill/drawing", id+"/skill/unknown")
 		// Skills of earlier versions: renamed, split, merged, retired with `[]` and replaced by a
-		// skill with a rubric.
+		// skill without a verdict.
 		s := func(name string) string { return id + "/skill/" + name }
 		retired := []lm.RetiredSkill{
 			{ID: s("r0"), ReplacedBy: []string{s("s0")}},
@@ -80,7 +80,7 @@ func newWorld(t *testing.T, r *rand.Rand) world {
 			{ID: s("r2"), ReplacedBy: []string{s("s3")}},
 			{ID: s("r3"), ReplacedBy: []string{s("s3")}},
 			{ID: s("r4")},
-			{ID: s("r5"), ReplacedBy: []string{s("essay")}},
+			{ID: s("r5"), ReplacedBy: []string{s("drawing")}},
 		}
 		for _, r := range retired {
 			mod.skills = append(mod.skills, r.ID)
@@ -337,7 +337,7 @@ func workbookGraphs(t *testing.T) lm.Graphs {
 	skills := []lm.Skill{
 		{ID: skill("addition"), Assessability: lm.AssessabilityVerdict},
 		{ID: skill("subtraction"), Assessability: lm.AssessabilityVerdict},
-		{ID: skill("essay"), Assessability: lm.AssessabilityRubric},
+		{ID: skill("drawing"), Assessability: lm.AssessabilityNone},
 	}
 	tasks := []lm.Task{{ID: workbook + "/task/g", Band: lm.BandRef{Place: 1, ID: "grade-2"}, Difficulty: 3,
 		Primary: []string{skill("addition"), skill("subtraction")}}}
@@ -433,10 +433,10 @@ func TestWeightsAndShares(t *testing.T) {
 		Module: workbook, Level: level0, AnswerWeight: n0, StartBand: lm.BandRef{Place: 1, ID: "grade-2"},
 		Skills: []lm.SkillState{{Skill: add, Correction: delta0, AnswerWeight: m0, EvidenceCount: 3, LastPractice: practised, Stability: 1}},
 	}}}
-	p := pageSpec{items: 3, right: 2, primary: []string{add, sub, skill("essay"), skill("unknown")}, at: practised}
+	p := pageSpec{items: 3, right: 2, primary: []string{add, sub, skill("drawing"), skill("unknown")}, at: practised}
 	e := page(p)
 	// The third item names its own skill, one with no state to move.
-	e.Task.Items[2].OwnSkills, e.Task.Items[2].Primary = true, []string{skill("essay")}
+	e.Task.Items[2].OwnSkills, e.Task.Items[2].Primary = true, []string{skill("drawing")}
 	s := mustAppend(t, before, e, g)
 
 	// β = −2: band 1, difficulty 1; δ̄ = (0.4 + 0)/2 on the first two items, 0 on the third. Each
@@ -975,7 +975,7 @@ func TestTraps(t *testing.T) {
 	const found, cameBack = 500, 300
 	e := page(pageSpec{items: 2, right: 0, primary: []string{add}, at: found})
 	e.Traps = []lm.FoundTrap{
-		trap("borrow", add, skill("essay")),
+		trap("borrow", add, skill("drawing")),
 		trap("loose"),
 		trap("other", sub), // subtraction has no state: the trap is the module's
 	}

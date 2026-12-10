@@ -36,7 +36,6 @@ type Assessability int32
 const (
 	AssessabilityUnspecified Assessability = iota
 	AssessabilityVerdict
-	AssessabilityRubric
 	AssessabilityNone
 )
 
