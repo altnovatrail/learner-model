@@ -60,6 +60,7 @@ const (
 // The values of the codec's tests.
 const (
 	codecLeadingQuestionKind = 2     // the kind of evidence that adds field 20
+	codecRungsRaisedKind     = 5     // the kind of evidence that adds field 23
 	codecKindFieldLen        = 2     // the bytes of the kind's field at the top: its tag and its value
 	codecNoSuchItemPlace     = 9     // a place no item of the golden evidence has
 	codecSomeWrongAnswers    = 3     // wrong answers recorded without the verdict they came before
@@ -101,6 +102,7 @@ func goldenEvidence() lm.Evidence {
 		TechniqueOnRequest:       true,
 		LeadingQuestionOnRequest: true,
 		ExplainAgainCount:        2,
+		RungsRaisedCount:         1,
 		SolutionSeenBefore:       false,
 		HasSolutionSeenFact:      true,
 		Items: []lm.ItemAnswer{
@@ -366,6 +368,7 @@ func randomEvidence(r *rand.Rand) lm.Evidence {
 		e.Kind = lm.FirstKind
 	} else {
 		e.LeadingQuestionOnRequest = codecCoin(r)
+		e.RungsRaisedCount = r.Int32N(codecCountsBelow)
 	}
 	if e.Outcome.Kind == lm.OutcomeAfterHint {
 		e.Outcome.Rung, e.Outcome.HasRung = r.Int32N(codecRungs)+1, true
@@ -922,6 +925,9 @@ func TestStrictValues(t *testing.T) {
 		},
 		"a final verdict without its flag": func(e *lm.Evidence) { e.Items[0].HasFinalVerdict = false },
 		"a first correct without its flag": func(e *lm.Evidence) { e.Items[0].HasFirstCorrect = false },
+		"rungs raised in kind 4":           func(e *lm.Evidence) { e.Kind = codecRungsRaisedKind - 1 },
+		"rungs raised below 0":             func(e *lm.Evidence) { e.RungsRaisedCount = -1 },
+		"explain again below 0":            func(e *lm.Evidence) { e.ExplainAgainCount = -1 },
 	} {
 		e := goldenEvidence()
 		change(&e)
@@ -949,7 +955,10 @@ func TestStrictValues(t *testing.T) {
 		"items out of order":               slices.Concat(evidenceTop(), item(2), item(1)),
 		"an item place twice":              slices.Concat(evidenceTop(), item(1), item(1)),
 		"two traps, unordered":             slices.Concat(evidenceTop(), []byte{0x9a, 0x01, 0x03, 0x0a, 0x01, 'b', 0x9a, 0x01, 0x03, 0x0a, 0x01, 'a'}),
-		"the latest kind without field 21": bytes.TrimSuffix(evidenceTop(), correctionField),
+		"the latest kind without field 21": slices.Concat(bytes.TrimSuffix(evidenceTop(), slices.Concat(correctionField, raisedField)), raisedField),
+		"the latest kind without field 23": bytes.TrimSuffix(evidenceTop(), raisedField),
+		"kind 4 with field 23":             slices.Concat(kindTop(codecRungsRaisedKind-1), raisedField),
+		"kind 1 with field 23":             slices.Concat(kindTop(lm.FirstKind), raisedField),
 		"kind 2 without field 20":          bytes.TrimSuffix(kindTop(codecLeadingQuestionKind), leadingField),
 		"kind 1 with field 20":             slices.Concat(kindTop(lm.FirstKind), []byte{0xa0, 0x01, 0x00}),
 		"kind 2 with field 21":             slices.Concat(kindTop(codecLeadingQuestionKind), correctionField),
@@ -962,8 +971,11 @@ func TestStrictValues(t *testing.T) {
 	if _, err := lm.DecodeEvidence(slices.Concat(evidenceTop(), item(1), item(2))); err != nil {
 		t.Errorf("two items in order: %v", err)
 	}
-	if !bytes.HasSuffix(evidenceTop(), slices.Concat(leadingField, correctionField)) {
-		t.Errorf("the top of the latest kind does not end with field 20 set and field 21: %x", evidenceTop())
+	if !bytes.HasSuffix(evidenceTop(), slices.Concat(leadingField, correctionField, raisedField)) {
+		t.Errorf("the top of the latest kind does not end with field 20 set, field 21 and field 23 set: %x", evidenceTop())
+	}
+	if e, err := lm.DecodeEvidence(kindTop(codecRungsRaisedKind - 1)); err != nil || e.Kind != codecRungsRaisedKind-1 || e.RungsRaisedCount != 0 {
+		t.Errorf("evidence of kind 4 without field 23 reads as kind %d with %d rungs raised: %v", e.Kind, e.RungsRaisedCount, err)
 	}
 	if !bytes.HasSuffix(kindTop(codecLeadingQuestionKind), leadingField) {
 		t.Errorf("the top of kind 2 does not end with field 20 set: %x", kindTop(codecLeadingQuestionKind))
@@ -982,11 +994,12 @@ func TestStrictValues(t *testing.T) {
 	}
 }
 
-// leadingField is field 20 set, the last field kind 2 writes, and correctionField field 21 unset,
-// the last kind 3 writes.
+// leadingField is field 20 set, the last field kind 2 writes, correctionField field 21 unset, the
+// last kind 3 writes, and raisedField field 23 at 1, the last kind 5 writes.
 var (
 	leadingField    = []byte{0xa0, 0x01, 0x01}
 	correctionField = []byte{0xa8, 0x01, 0x00}
+	raisedField     = []byte{0xb8, 0x01, 0x01}
 )
 
 // kindTop is evidenceTop of an earlier kind: kind 2 writes no field 21, and kind 1 no field 20.
@@ -995,6 +1008,9 @@ func kindTop(kind int32) []byte {
 	e.Kind = kind
 	if kind < codecLeadingQuestionKind {
 		e.LeadingQuestionOnRequest = false
+	}
+	if kind < codecRungsRaisedKind {
+		e.RungsRaisedCount = 0
 	}
 	e.Task.Items, e.Items, e.Traps = nil, nil, nil
 	b, err := lm.EncodeEvidence(e)

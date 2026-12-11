@@ -38,6 +38,12 @@ func checkEvidenceContent(e Evidence) error {
 	if e.Kind < leadingQuestionKind && e.LeadingQuestionOnRequest {
 		return invalid("LeadingQuestionOnRequest in evidence of kind " + itoa(e.Kind))
 	}
+	if e.ExplainAgainCount < 0 || e.RungsRaisedCount < 0 {
+		return invalid("a count below 0 of explain again or of rungs raised")
+	}
+	if e.Kind < rungsRaisedKind && e.RungsRaisedCount != 0 {
+		return invalid("RungsRaisedCount in evidence of kind " + itoa(e.Kind))
+	}
 	if err := checkCorrection(e); err != nil {
 		return err
 	}
@@ -88,7 +94,7 @@ func checkCorrection(e Evidence) error {
 		t.KeyProvenance != w.KeyProvenance || t.SkillTagsProvenance != w.SkillTagsProvenance ||
 		len(t.Primary)+len(t.Supporting)+len(t.Items)+len(e.Items)+len(e.Traps) > 0 ||
 		e.Outcome != want.Outcome || e.TechniqueOnStep || e.TechniqueOnRequest || e.LeadingQuestionOnRequest ||
-		e.ExplainAgainCount != 0 || e.HasSolutionSeenFact {
+		e.ExplainAgainCount != 0 || e.RungsRaisedCount != 0 || e.HasSolutionSeenFact {
 		return invalid("a correction other than LevelCorrection gives, of task " + shownBytes(t.ID))
 	}
 	return nil
@@ -111,7 +117,8 @@ func checkGoalSet(e Evidence) error {
 	if t.ID != "" || t.Template || t.Band != (BandRef{}) || t.Difficulty != 0 || t.KeyProvenance != 0 ||
 		t.SkillTagsProvenance != 0 || len(t.Primary)+len(t.Supporting)+len(t.Items)+len(e.Items)+len(e.Traps) > 0 ||
 		e.StartBand != (BandRef{}) || e.Outcome != (Outcome{}) || e.TechniqueOnStep || e.TechniqueOnRequest ||
-		e.LeadingQuestionOnRequest || e.ExplainAgainCount != 0 || e.SolutionSeenBefore || e.HasSolutionSeenFact ||
+		e.LeadingQuestionOnRequest || e.ExplainAgainCount != 0 || e.RungsRaisedCount != 0 || e.SolutionSeenBefore ||
+		e.HasSolutionSeenFact ||
 		e.LevelSetByAdult {
 		return invalid("a goal set with a fact of an attempt")
 	}

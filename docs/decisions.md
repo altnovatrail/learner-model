@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md), and a measurement its record of [measurements.md](measurements.md). An entry that still has dated amendments is rewritten whole, its amendments folded in, when a task touches it.
 >
-> The repository was set up on 2026-10-19 from the template of `spec` v0.1.0; a move to a tag of `spec` is its commit, with no entry here; an entry of such a move written before this rule keeps its number as one sentence, since the numbers go without gaps, and holds no decision. How it comes to differ from the template — the tools in the devcontainer, the rules in RUN.md — is recorded here as a decision. Next number — R52.
+> The repository was set up on 2026-10-19 from the template of `spec` v0.1.0; a move to a tag of `spec` is its commit, with no entry here; an entry of such a move written before this rule keeps its number as one sentence, since the numbers go without gaps, and holds no decision. How it comes to differ from the template — the tools in the devcontainer, the rules in RUN.md — is recorded here as a decision. Next number — R53.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -886,3 +886,19 @@ The numbers of the start (Д5) and ρ and τ₀ (Д6, Д7) were not explored: th
 - pure functions of the band's place and of the chance — `api` would join the module's band, the skill's bands and its reading itself, a rule of the model spread over two repositories.
 
 — *Consequence:* what the model computes does not change, and the gate keeps its numbers; a minor version. — `level.go`; `level_test.go`, `level_internal_test.go`; [architecture.md](architecture.md); `docs/decisions.md`.
+
+## The rungs raised
+
+**R52. How many rungs of the hint ladder the learner raised by "More hint", with no wrong answer, is a fact of an attempt's evidence: field 23 `rungs_raised_count`, `Evidence.RungsRaisedCount`, of kind 5. The model does not read it. Every attempt and correction of kind 5 writes it, and a goal set never; the codec refuses it below kind 5, where it is "not recorded" and read as 0, and in a correction or a goal set unless it is 0. Attempts, corrections and goal sets are of kind 5.** How the codec writes and reads it is in [architecture.md](architecture.md), with the log.
+
+— *Why:*
+- `spec`'s list of evidence names the rungs "More hint" raised beside the times "explain differently" was asked for: the outcome stays by the wrong answers, and without the count a later version could never tell a learner who climbed the ladder by asking from one who did not.
+- A field of a kind of its own, as field 20 came with kind 2: the bytes of kinds 1 to 4 in `api`'s log stay the same bytes after reading and writing, and "not recorded" is not 0 written.
+- No weight yet: which rungs a learner asked for is help only by a rule no version has, and a version that reads it decides how, under its own cache mark.
+
+— *Rejected:*
+- the count inside `explain_again_count` or `hint_rung` — two facts in one field for good, beyond recomputation;
+- reading it as help now — a weight `sim`'s gate has not judged;
+- attempts kept at kind 4 with the field written in kind 4 — the reader of kind 4 refuses no field 23, so a record without it would be "0" and "not recorded" at once.
+
+— *Consequence:* what the model computes does not change, and the gate keeps its numbers. — `evidence.go`, `codec.go`, `codec_read.go`, `codec_check.go`, `codec_fields.go`; `proto/novatrail/learnermodel/v1/evidence.proto`; `testdata/wire/` — the evidence, the correction and the goal set of kind 5; `codec_test.go`, `goal_test.go`, `rules_test.go`, `fold_test.go`; [architecture.md](architecture.md); `docs/decisions.md`.

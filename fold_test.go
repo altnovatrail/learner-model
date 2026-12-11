@@ -869,6 +869,7 @@ func TestHelp(t *testing.T) {
 		{"a sketch", func(e *lm.Evidence) { e.Outcome = lm.Outcome{Kind: lm.OutcomeWithSketch} }, false},
 		{"the technique on the step", func(e *lm.Evidence) { e.TechniqueOnStep = true }, true},
 		{"explain again", func(e *lm.Evidence) { e.ExplainAgainCount = explainAgainTimes }, true},
+		{"rungs raised", func(e *lm.Evidence) { e.RungsRaisedCount = 2 }, true},
 	}
 	var plain lm.SkillState
 	for i, c := range cases {

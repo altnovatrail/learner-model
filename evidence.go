@@ -4,11 +4,11 @@ import "slices"
 
 // EvidenceKind is the kind of evidence this version writes. It reads every kind up to it, and a
 // later one too, skipping what it does not know. Kind 2 adds LeadingQuestionOnRequest, which
-// kind 1 does not record, kind 3 LevelSetByAdult, which kinds 1 and 2 do not, and kind 4 the goal
-// set, HasGoalSet and GoalItems, which only a goal set writes. A goal set is the one record an
-// earlier version refuses rather than reads: it names no task, and a version before kind 4
-// requires one.
-const EvidenceKind = 4
+// kind 1 does not record, kind 3 LevelSetByAdult, which kinds 1 and 2 do not, kind 4 the goal
+// set, HasGoalSet and GoalItems, which only a goal set writes, and kind 5 RungsRaisedCount, which
+// kinds 1 to 4 do not record. A goal set is the one record an earlier version refuses rather than
+// reads: it names no task, and a version before kind 4 requires one.
+const EvidenceKind = 5
 
 // firstKind is the first kind of evidence and of state: a kind below it is no kind.
 const firstKind = 1
@@ -24,6 +24,10 @@ const correctionKind = 3
 // goalKind is the kind that adds the goal set, field 22: a goal set is of this kind or later, and
 // the reader refuses field 22 below it. Unlike fields 20 and 21, only a goal set writes it.
 const goalKind = 4
+
+// rungsRaisedKind is the kind that adds RungsRaisedCount, field 23, as leadingQuestionKind adds
+// field 20: every record of an attempt writes it from this kind on, a goal set never.
+const rungsRaisedKind = 5
 
 // maxGoalItems is the most items a goal for the tutor has.
 const maxGoalItems = 3
@@ -116,8 +120,11 @@ type Evidence struct {
 	// it is false there.
 	LeadingQuestionOnRequest bool
 	ExplainAgainCount        int32
-	SolutionSeenBefore       bool
-	HasSolutionSeenFact      bool // false for a template, whose instances differ
+	// RungsRaisedCount is how many rungs of the hint ladder the learner raised by "More hint", with
+	// no wrong answer. The model does not read it. Kinds 1 to 4 do not record it, and it is 0 there.
+	RungsRaisedCount    int32
+	SolutionSeenBefore  bool
+	HasSolutionSeenFact bool // false for a template, whose instances differ
 	// Items holds what happened to each item; the slots and the item's own skills are in Task.
 	Items []ItemAnswer
 	Traps []FoundTrap // ordered by ID byte by byte

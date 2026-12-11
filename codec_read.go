@@ -306,6 +306,8 @@ func readEvidence(b []byte) (Evidence, error) {
 			return boolField(n, seen, &e.LeadingQuestionOnRequest)
 		case fieldEvidenceLevelSetByAdult:
 			return boolField(n, seen, &e.LevelSetByAdult)
+		case fieldEvidenceRungsRaisedCount:
+			return int32Field(n, seen, &e.RungsRaisedCount)
 		case fieldEvidenceGoalSet:
 			return message(n, seen, func(b []byte) (err error) {
 				e.HasGoalSet = true
@@ -327,11 +329,12 @@ func readEvidence(b []byte) (Evidence, error) {
 		fieldEvidenceTechniqueOnStep, fieldEvidenceTechniqueOnRequest, fieldEvidenceExplainAgainCount); err != nil {
 		return e, err
 	}
-	// Kind 2 adds field 20 and kind 3 field 21, which every kind from it writes and the kinds before
-	// it do not; kind 4 adds field 22, which only a goal set writes, above. A kind below 1 is
-	// refused for its kind, by canonicalEvidence.
+	// Kind 2 adds field 20, kind 3 field 21 and kind 5 field 23, which every kind from it writes and
+	// the kinds before it do not; kind 4 adds field 22, which only a goal set writes, above. A kind
+	// below 1 is refused for its kind, by canonicalEvidence.
 	return e, kindFields(seen, "evidence", e.Kind, []addedField{
 		{leadingQuestionKind, fieldEvidenceLeadingQuestionOnRequest}, {correctionKind, fieldEvidenceLevelSetByAdult},
+		{rungsRaisedKind, fieldEvidenceRungsRaisedCount},
 	})
 }
 

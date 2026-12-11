@@ -175,6 +175,10 @@ func writeEvidence(w *wire.Writer, e Evidence) {
 	if e.Kind >= correctionKind {
 		w.Bool(fieldEvidenceLevelSetByAdult, e.LevelSetByAdult)
 	}
+	// And kind 5 field 23.
+	if e.Kind >= rungsRaisedKind {
+		w.Int64(fieldEvidenceRungsRaisedCount, int64(e.RungsRaisedCount))
+	}
 }
 
 // writeGoalSet writes a goal set: its kind, its time and its items, and none of the fields of an

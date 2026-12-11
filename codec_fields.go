@@ -47,6 +47,7 @@ const (
 	fieldEvidenceLeadingQuestionOnRequest = 20
 	fieldEvidenceLevelSetByAdult          = 21
 	fieldEvidenceGoalSet                  = 22
+	fieldEvidenceRungsRaisedCount         = 23
 )
 
 // GoalSet.
