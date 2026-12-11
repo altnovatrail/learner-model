@@ -44,6 +44,9 @@ const (
 	OutcomeSolutionShown
 	OutcomeLeftUnfinished
 	OutcomeUnchecked
+	// OutcomeAnswersUsedUp is a task with answer options whose last answer was wrong too, closed by
+	// the program: a failure, which its items' first verdicts already carry.
+	OutcomeAnswersUsedUp
 )
 
 // Outcome is the outcome of an attempt, with the rung of the hint after which it ended, when

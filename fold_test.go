@@ -236,7 +236,7 @@ func journalEvidence(t *testing.T, r *rand.Rand, w world, n int, at int64) lm.Ev
 	e := lm.Evidence{Kind: lm.EvidenceKind, Task: task, StartBand: start, PracticeTime: at, Items: answers}
 	outcomes := []lm.OutcomeKind{lm.OutcomeFirstSubmission, lm.OutcomeFirstSubmission, lm.OutcomeAfterHint,
 		lm.OutcomeSolutionShown, lm.OutcomeSolutionShown, lm.OutcomeLeftUnfinished, lm.OutcomeUnchecked, lm.OutcomeWithSketch,
-		foldLaterOutcome}
+		lm.OutcomeAnswersUsedUp, foldLaterOutcome}
 	e.Outcome.Kind = outcomes[r.IntN(len(outcomes))]
 	if e.Outcome.Kind == lm.OutcomeAfterHint {
 		e.Outcome.Rung, e.Outcome.HasRung = int32(1+r.IntN(maxRung)), true
@@ -911,6 +911,7 @@ func TestOutcomes(t *testing.T) {
 		{lm.OutcomeSolutionShown, shownWeight, 1},
 		{lm.OutcomeLeftUnfinished, 1, 0},
 		{lm.OutcomeUnchecked, 1, 0},
+		{lm.OutcomeAnswersUsedUp, 1, 0},
 		{foldLaterOutcome, 1, 0},
 	} {
 		e.Outcome = lm.Outcome{Kind: c.outcome}

@@ -252,7 +252,7 @@ const (
 	codecOptionCounts       = 5                           // the counts of options of a choice, from lm.MinChoiceOptions
 	codecCheckKinds         = int32(lm.CheckKindTime) + 2 // and one unknown
 	codecProvenances        = int32(lm.ProvenanceAI) + 1
-	codecOutcomes           = int32(lm.OutcomeUnchecked) + 2 // and one unknown
+	codecOutcomes           = int32(lm.OutcomeAnswersUsedUp) + 2 // and one unknown
 	codecUnverdictedReasons = int32(lm.UnverdictedUnchecked) + 1
 	codecFirstVerdicts      = int32(lm.VerdictNotYet) + 2 // and one unknown
 	codecFinalVerdicts      = int32(lm.VerdictNotYet) + 1

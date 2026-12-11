@@ -430,6 +430,7 @@ At S̄ = 1 and S̄ = 0 these are the rules of forgetting, above. At R = 0.9 eigh
 | after hint number k | the items' first verdicts; an item first answered after a rung is with help |
 | solution shown | the items' first verdicts, and empty and not submitted items are "not solved", S = 0 |
 | left | only the first verdicts of the items that there were: "left" is not "not solved" |
+| answers used up | the items' first verdicts, as "left": the wrong option tapped first is the failure, and the last answer, which only a task with answer options has, is no first verdict; no key went to the device, so nothing is "not solved" |
 | unchecked | the first verdicts of the items given before it; the outcome itself weighs nothing |
 | with a sketch hint | the items' first verdicts, all with help: the sketch is help for all answers of the attempt, like a technique on request |
 
@@ -596,7 +597,7 @@ About the attempt:
 | the module's start band — place and ID | θ₀ by place, by the start above; does not read the ID |
 | the task's skills — primary, by full ID, and supporting, by full ID or `core.<name>` | primary — P, the step and the count, as above; does not read the supporting ones |
 | the provenance of the key and of the skill tags — the author, the solver, an adult or AI | the weight, by the weights of evidence above |
-| the outcome — from the first submission, after hint number k, with a sketch hint, solution shown, left, unchecked | the weight and help, by the weights of evidence above |
+| the outcome — from the first submission, after hint number k, with a sketch hint, solution shown, left, unchecked, answers used up | the weight and help, by the weights of evidence above |
 | the time of practice — the time of the attempt's last action, in whole seconds UTC | retention and stability, by forgetting above |
 | technique — at a step and on request, whether each was there | on request — help, at a step — nothing |
 | whether "hint" gave the task's leading question, from kind 2 | help; in kind 1 not recorded and read as "did not give" |

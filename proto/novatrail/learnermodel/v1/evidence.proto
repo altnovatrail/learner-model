@@ -121,6 +121,9 @@ enum Outcome {
   OUTCOME_LEFT_UNFINISHED = 5;
   // Closed without a check.
   OUTCOME_UNCHECKED = 6;
+  // A task with answer options whose last answer, after a wrong option tapped, was wrong too: the
+  // program closed it, with no key shown. A failure, as the items' first verdicts already say.
+  OUTCOME_ANSWERS_USED_UP = 7;
 }
 
 // One item of the task in the attempt.
