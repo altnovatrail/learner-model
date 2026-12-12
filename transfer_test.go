@@ -13,14 +13,14 @@ import (
 // replaced it, in full, by the graph of the module's current version, while the log stays as it is.
 
 // versionGraphs gives the graphs of a version of the workbook: skills with a verdict, each taught
-// at band 1 but those in untaught; essay and the skills in rubric, with a rubric; and the retired
+// at band 1 but those in untaught; drawing and the skills in none, without a verdict; and the retired
 // skills given.
-func versionGraphs(t *testing.T, verdict, untaught, rubric []string, retired ...lm.RetiredSkill) lm.Graphs {
+func versionGraphs(t *testing.T, verdict, untaught, none []string, retired ...lm.RetiredSkill) lm.Graphs {
 	t.Helper()
 	bands := []lm.Band{{Place: 1, ID: "grade-2", Grades: []int32{2}}, {Place: 2, ID: "grade-3", Grades: []int32{3}}}
 	var skills []lm.Skill
-	for _, id := range append([]string{skill("essay")}, rubric...) {
-		skills = append(skills, lm.Skill{ID: id, Assessability: lm.AssessabilityRubric})
+	for _, id := range append([]string{skill("drawing")}, none...) {
+		skills = append(skills, lm.Skill{ID: id, Assessability: lm.AssessabilityNone})
 	}
 	var tasks []lm.Task
 	for _, id := range verdict {
@@ -110,7 +110,7 @@ func recompute(t *testing.T, log []lm.Evidence, g lm.Graphs) lm.State {
 // — a renamed skill, skills merged in different items and in one, where the merged skill gets
 // 2/J of the step and counts the item once, a chain of retirements, which the graph of the current
 // version names in one step, and skills that go to none: retired with `[]` or with a replacement
-// with a rubric, a skill that now has a rubric, and one the graph does not know, whose items move
+// without a verdict, a skill now without a verdict, and one the graph does not know, whose items move
 // only θ and n and whose traps are the module's.
 func TestTransfer(t *testing.T) {
 	add, sub, count := skill("addition"), skill("subtraction"), skill("counting")
@@ -137,7 +137,7 @@ func TestTransfer(t *testing.T) {
 			transferLog([]string{add}, []string{add}, []string{carry}, []string{carry}, []string{count}),
 			map[string][]string{add: {count}, carry: {count}}, []string{count}},
 		{"skills that go to none", versionGraphs(t, []string{sub}, nil, []string{add},
-			lm.RetiredSkill{ID: carry}, lm.RetiredSkill{ID: borrow, ReplacedBy: []string{skill("essay")}}),
+			lm.RetiredSkill{ID: carry}, lm.RetiredSkill{ID: borrow, ReplacedBy: []string{skill("drawing")}}),
 			transferLog([]string{add}, []string{carry, sub}, []string{borrow}, []string{unknown}, []string{sub, add}, []string{carry}),
 			map[string][]string{add: nil, carry: nil, borrow: nil, unknown: nil}, []string{sub}},
 	} {

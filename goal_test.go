@@ -162,6 +162,7 @@ func TestGoalSetRefused(t *testing.T) {
 		"a request":            func(e *lm.Evidence) { e.TechniqueOnRequest = true },
 		"a leading question":   func(e *lm.Evidence) { e.LeadingQuestionOnRequest = true },
 		"explain again":        func(e *lm.Evidence) { e.ExplainAgainCount = 1 },
+		"a rung raised":        func(e *lm.Evidence) { e.RungsRaisedCount = 1 },
 		"a seen solution":      func(e *lm.Evidence) { e.HasSolutionSeenFact = true },
 		"a correction":         func(e *lm.Evidence) { e.LevelSetByAdult = true },
 		"a trap":               func(e *lm.Evidence) { e.Traps = []lm.FoundTrap{{ID: module + "/trap/t"}} },

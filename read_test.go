@@ -48,14 +48,14 @@ func schoolSkill(name string) string { return school + "/skill/" + name }
 
 // anchorGraphs gives the graphs of school maths and of olympiad maths with anchor skills: in school
 // maths division is taught at band 1 and teaches its anchor; fractions has a verdict but no task,
-// so it is taught at no band, and the essay has a rubric — both teach fractions of a whole, and
+// so it is taught at no band, and drawing is assessed by none — both teach fractions of a whole, and
 // neither may be mastered. Olympiad maths names the anchors as prerequisites.
 func anchorGraphs(t *testing.T) lm.Graphs {
 	t.Helper()
 	bands := []lm.Band{{Place: 1, ID: "grade-3", Grades: []int32{3}}, {Place: 2, ID: "grade-4", Grades: []int32{4}}}
 	sg, err := lm.NewGraph(school, bands, []lm.Skill{
 		{ID: schoolSkill("division"), Assessability: lm.AssessabilityVerdict, Teaches: []string{division, only}},
-		{ID: schoolSkill("essay"), Assessability: lm.AssessabilityRubric, Teaches: []string{fraction}},
+		{ID: schoolSkill("drawing"), Assessability: lm.AssessabilityNone, Teaches: []string{fraction}},
 		{ID: schoolSkill("fractions"), Assessability: lm.AssessabilityVerdict, Teaches: []string{fraction}},
 	}, nil, []lm.Task{{ID: school + "/task/d", Band: lm.BandRef{Place: 1, ID: "grade-3"}, Difficulty: 3,
 		Primary: []string{schoolSkill("division")}}})
@@ -125,7 +125,7 @@ func TestAnchors(t *testing.T) {
 	wantAnchor(t, "no evidence", anchorOf(t, r, division), lm.AnchorHasNot, lm.AnchorReasonNoEvidence)
 	wantAnchor(t, "skills without a verdict", anchorOf(t, r, fraction), lm.AnchorUnknown, lm.AnchorReasonNoVerdictTeacher)
 	wantAnchor(t, "no one teaches", anchorOf(t, r, nobody), lm.AnchorUnknown, lm.AnchorReasonNoTeacher)
-	if a := anchorOf(t, r, fraction); len(a.Teachers) != 2 || a.Teachers[0].Skill != schoolSkill("essay") ||
+	if a := anchorOf(t, r, fraction); len(a.Teachers) != 2 || a.Teachers[0].Skill != schoolSkill("drawing") ||
 		a.Teachers[1].HighestBand.Place != 0 || a.Teachers[0].Practised {
 		t.Errorf("the teachers of fractions: %+v", a.Teachers)
 	}
@@ -358,7 +358,7 @@ func TestReadTask(t *testing.T) {
 	task := candidate(topic("a"))
 	task.Items = append(task.Items,
 		lm.TaskItem{Place: 3, Slots: []lm.Slot{{Check: laterCheck}}},
-		lm.TaskItem{Place: 2}) // no slot: a rubric
+		lm.TaskItem{Place: 2}) // no slot: no verdict
 	items := taskP(t, r, task)
 	if len(items) != 3 || items[0].Place != 1 || !items[0].HasVerdict ||
 		items[1] != (lm.ItemProbability{Place: 2}) || items[2] != (lm.ItemProbability{Place: 3}) {

@@ -84,8 +84,7 @@ The items of the evidence and of the build concern both libraries, and the evide
   - partial credit — the item's answers after the first verdict, by the number of hints. The log carries the number of incorrect answers before the first verdict, and a new version will read more by recomputation, if the harness shows a benefit;
   - a reduced weight of an answer with help and of a repeat of a task: now their weight is full, and a correct answer with a technique or from memory raises the estimate a little;
   - the numbers that the harness will check: ρ = 1/3, the failure boundary ½ and the rule τ for a page;
-  - the weight of a key entered by an adult — with tasks from paper, stage 5 (О-11): they need a band and a difficulty on the module's scale and skills not from AI;
-  - the weight of feedback by a rubric — with the answer to О-17.
+  - the weight of a key entered by an adult — with tasks from paper, stage 5 (О-11): they need a band and a difficulty on the module's scale and skills not from AI.
 
   The numbers are Д7 in table 4 of [run/DEBT.md](../run/DEBT.md).
 
@@ -110,12 +109,11 @@ The items of the evidence and of the build concern both libraries, and the evide
 
 ### 2.6. Knowing an anchor skill
 
-- **Gist:** how the model derives whether the learner knows an anchor skill of the shared taxonomy from the skills that teach it, in the learner's modules, — and from skills with the assessability `rubric` or `none`, which have no verdict (О-17), — and whether such skills have a state. An item of the card. The second half of the item — what the engine does with a cycle of prerequisites between modules through anchor skills — is `engine`'s: the format checks each module separately and does not see such a cycle.
-- **Decided:** the learner knows an anchor skill when "mastered" is set on at least one skill that teaches it, in any module whose graph came, and in any band; the threshold is the same as for "mastered", and forgetting does not remove knowing. "Does not know" is given only by the modules that the engine gets, and otherwise the anchor skill is "unknown". Each state has a reason and the skills that teach it. Skills with `rubric` and `none` have no state. The model computes all this at reading, as built below. `spec`'s glossary and the cards of `learner-model` and `sim` carry it.
+- **Gist:** how the model derives whether the learner knows an anchor skill of the shared taxonomy from the skills that teach it, in the learner's modules, — and from skills with the assessability `none`, which have no verdict, — and whether such skills have a state. An item of the card. The second half of the item — what the engine does with a cycle of prerequisites between modules through anchor skills — is `engine`'s: the format checks each module separately and does not see such a cycle.
+- **Decided:** the learner knows an anchor skill when "mastered" is set on at least one skill that teaches it, in any module whose graph came, and in any band; the threshold is the same as for "mastered", and forgetting does not remove knowing. "Does not know" is given only by the modules that the engine gets, and otherwise the anchor skill is "unknown". Each state has a reason and the skills that teach it. Skills with `none` have no state. The model computes all this at reading, as built below. `spec`'s glossary and the cards of `learner-model` and `sim` carry it.
 - **Deferred:**
   - knowing with the band taken into account: a module where a skill is taught in several bands gives knowing already by the lowest of them, and the band needed is a field that the format does not have. In the first slice only school maths of grade 3 teaches anchor skills, and it has one band — Д8 in table 4 of [run/DEBT.md](../run/DEBT.md);
-  - a short check instead of a lesson at "no evidence" — a rule of `engine`;
-  - knowing by skills with `rubric` — with the answer to О-17, when feedback by a rubric may become evidence.
+  - a short check instead of a lesson at "no evidence" — a rule of `engine`.
 
 ### 2.7. An answer by a second way and a submission corrected at once (О-25)
 
@@ -202,7 +200,7 @@ The starting model is standalone's: a Rasch model with a guessing floor and an E
 - "mastered" — the mastery band or "no";
 - failures in a row — pieces of evidence in a row where the skill has less than half correct.
 
-The estimate of mastery of a skill is θ + δ, its uncertainty is v (below). A skill without answers has δ = 0, m = 0 and no "mastered": the model computes this at reading and does not write it into the cache. Anchor skills and skills with `rubric` and `none` are below, with knowing an anchor skill, and forgetting — the stability τ and retention — with forgetting and repetition.
+The estimate of mastery of a skill is θ + δ, its uncertainty is v (below). A skill without answers has δ = 0, m = 0 and no "mastered": the model computes this at reading and does not write it into the cache. Anchor skills and skills with `none` are below, with knowing an anchor skill, and forgetting — the stability τ and retention — with forgetting and repetition.
 
 **The scale.** The band at place p in the manifest's `bands`, counting from 1, stands at the offset 2.5 · (p − 1). A task of band p with difficulty d is at β = 2.5 · (p − 1) + (d − 3). The two hardest difficulties of a band overlap the two easiest of the next one, and the points do not coincide: difficulty 5 of the first band, β = 2, stands between difficulties 2 and 3 of the second, β = 1.5 and 2.5 ([standalone@c6cbeb2](https://github.com/mathtrail/mathtrail-standalone/blob/c6cbeb2/SPEC.md)). The band's place is taken in the module version the attempt was on, and a major version does not change the places of earlier bands.
 
@@ -220,9 +218,9 @@ The start band is fixed by the module's first piece of evidence, each next one c
   - for `number`, `fraction` and `predicate`, 0;
   - for `time` of format 0.4, also 0: it is a free answer, the value `CheckKindTime`.
 
-  An item is correct only when each of its answer slots is correct, so to guess an item is to guess all its answer slots. A workbook box "56 [ ] 65" with the signs <, > and = gives 1/3, two such boxes 1/9, a choice next to a number 0. An item with a rubric has no verdict, and so no P either.
+  An item is correct only when each of its answer slots is correct, so to guess an item is to guess all its answer slots. A workbook box "56 [ ] 65" with the signs <, > and = gives 1/3, two such boxes 1/9, a choice next to a number 0. An item without an answer slot has no verdict, and so no P either.
 - With forgetting, σ is multiplied by the retention R̄ of the item's primary skills: P = c + (1 − c) · R̄ · σ(θ + δ̄ − β). The formulas here are at R̄ = 1.
-- Example: a learner of grade 3 in the olympiad maths module with bands 1–2, 3–4 and 5–6 has the start band "3–4" and starts a band below it, with θ₀ = 0. On a task of band "1–2" of difficulty 3 with five options β = 0, and P = 0.2 + 0.8 · σ(0) = 0.6, as standalone has it for a task of band "3–4" at its start of 2.5 ([standalone@c6cbeb2](https://github.com/mathtrail/mathtrail-standalone/blob/c6cbeb2/SPEC.md)). A learner of grade 7 has the band "5–6" and starts with θ₀ = 2.5, and a learner without a grade in an essay module has its first band and starts below it, with θ₀ = −2.5.
+- Example: a learner of grade 3 in the olympiad maths module with bands 1–2, 3–4 and 5–6 has the start band "3–4" and starts a band below it, with θ₀ = 0. On a task of band "1–2" of difficulty 3 with five options β = 0, and P = 0.2 + 0.8 · σ(0) = 0.6, as standalone has it for a task of band "3–4" at its start of 2.5 ([standalone@c6cbeb2](https://github.com/mathtrail/mathtrail-standalone/blob/c6cbeb2/SPEC.md)). A learner of grade 7 has the band "5–6" and starts with θ₀ = 2.5, and a learner without a grade has the first band and starts below it, with θ₀ = −2.5.
 
 **The step after an answer** — as in standalone ([standalone@c6cbeb2](https://github.com/mathtrail/mathtrail-standalone/blob/c6cbeb2/SPEC.md)):
 - θ += K_θ · (S − P), K_θ = max(0.2 / (1 + 0.05 · n), 0.05) — the step decreases with the number of answers, but not below 0.05;
@@ -432,10 +430,11 @@ At S̄ = 1 and S̄ = 0 these are the rules of forgetting, above. At R = 0.9 eigh
 | after hint number k | the items' first verdicts; an item first answered after a rung is with help |
 | solution shown | the items' first verdicts, and empty and not submitted items are "not solved", S = 0 |
 | left | only the first verdicts of the items that there were: "left" is not "not solved" |
+| answers used up | the items' first verdicts, as "left": the wrong option tapped first is the failure, and the last answer, which only a task with answer options has, is no first verdict; no key went to the device, so nothing is "not solved" |
 | unchecked | the first verdicts of the items given before it; the outcome itself weighs nothing |
 | with a sketch hint | the items' first verdicts, all with help: the sketch is help for all answers of the attempt, like a technique on request |
 
-Practice is for the skills that have an answer in the evidence, whatever the outcome. An attempt that was left or abandoned without wrong answers, and an attempt of a task with a rubric, give no evidence (О-17), and evidence without a single answer moves nothing. An attempt of a lesson that the run end "not suitable" closed is, for evidence, like a left one: with wrong answers its outcome is "left", without them there is no evidence. The weight needs no fact "segment of a lesson", and the evidence does not carry it.
+Practice is for the skills that have an answer in the evidence, whatever the outcome. An attempt that was left or abandoned without wrong answers gives no evidence, and evidence without a single answer moves nothing. An attempt of a lesson that the run end "not suitable" closed is, for evidence, like a left one: with wrong answers its outcome is "left", without them there is no evidence. The weight needs no fact "segment of a lesson", and the evidence does not carry it.
 
 **Provenance:**
 
@@ -462,6 +461,7 @@ A task from paper that AI itself tagged and solved does not move the rating: its
 | technique on request | help |
 | leading question on request — from format 0.4 | help, by its own field `leading_question_on_request` of evidence of kind 2; `technique_on_request` is only the technique on request |
 | how many times the learner asked "explain differently" | nothing |
+| how many rungs the learner raised by "More hint", from kind 5 | nothing |
 | the task's solution has already gone to the device | help |
 | the task is a segment of a lesson | nothing: a task of a lesson is the same kind of attempt, and the evidence does not carry it |
 
@@ -470,8 +470,6 @@ That the learner saw "givens and unknown" is not recorded. The facts of an attem
 **Frequent traps.** A trap that the program found goes to the skills that the evidence names for it — by its `skills` in the trap catalog of [the format's text](../spec/format/README.md). A skill has, for each trap, the number of pieces of evidence where it was found, once per piece of evidence, however many items showed it, and the time of the last. A trap without `skills` or with skills without a state counts with the module. Traps do not change the step: an answer with a trap is already "not yet". Which traps are frequent the reader decides — `engine`, — and the contract `app` ↔ `api` does not give the skill map the model's frequent traps. It can choose as in standalone, where the rule takes the two most frequent from the topic's count "ever" ([standalone@89986bc](https://github.com/mathtrail/mathtrail-standalone/blob/89986bc/docs/architecture/04-profile.md)).
 
 **A probe** — without a lift. The evidence does not know whether the task was a probe — that is a reason of the engine choice, — and the model counts it as any task. In standalone a correct answer to a probe lifted δ beyond the formula, and a probe was recognized by the state of the choice rule: "Whether a task is a probe is read off where the child stands when it is answered" ([standalone@89986bc](https://github.com/mathtrail/mathtrail-standalone/blob/89986bc/SPEC.md)). A pause is a rule of `engine`, and whether to bring a skill back from a pause on a correct answer to a probe it decides, while a correct answer at a low P lifts δ strongly anyway.
-
-**Feedback by a rubric** — there is no place for its weight: an attempt of a task with a rubric gives no evidence (О-17), and the weight of feedback will come with a new version together with the answer to О-17.
 
 **Who sets the weights.** All of them are constants of the version of `learner-model`. The format has no fields of weights, and nothing is needed from the next format version.
 
@@ -522,7 +520,7 @@ An anchor skill `core.<name>` belongs to no module, and it has no state of its o
 - the graphs that `api` gave: of the current versions of all modules of the log, connected or not, and of the connected modules about which there is no evidence yet. A skill in the graph has `teaches` and the assessability, and by the module's tasks the bands where it is taught;
 - the set of the engine's modules — connected and suiting the learner, whose graphs `engine` gets. A repeat of a choice restores it by the digests of the graphs that the choice keeps.
 
-**A skill that teaches** is a module's skill whose `teaches` names the anchor skill. It can be mastered only if its assessability is `verdict` and there is a band where it is taught — the band of a task where it is a primary skill of the task or of an item. A skill with `rubric` or `none` and a skill with `verdict` without such a band cannot be mastered.
+**A skill that teaches** is a module's skill whose `teaches` names the anchor skill. It can be mastered only if its assessability is `verdict` and there is a band where it is taught — the band of a task where it is a primary skill of the task or of an item. A skill with `none` and a skill with `verdict` without such a band cannot be mastered.
 
 **The state of an anchor skill** — for each anchor skill that a graph of an engine's module names as a prerequisite or in `teaches` — is one of three, in order:
 1. **"Knows"** — at least one skill that teaches it has "mastered", in any module whose graph came, and at any band. A disconnected module does not take knowing away: evidence derived "mastered", and it holds until two failures in a row remove it.
@@ -543,7 +541,7 @@ With each state the model gives the skills that teach — by full ID, with their
 
 **The grade** does not give knowing: it sets only the starting point.
 
-**Skills with `rubric` and `none`** are without a state. They have no evidence: an attempt of a task with a rubric does not give it (О-17), and a skill `none` is only ever supporting, and the answer gives it nothing. An anchor skill that only such skills teach is "unknown" and does not hold a lesson back, and among skills without a verdict the engine goes by the author's order.
+**Skills with `none`** are without a state. They have no evidence: a skill `none` is only ever supporting, and the answer gives it nothing. An anchor skill that only such skills teach is "unknown" and does not hold a lesson back, and among skills without a verdict the engine goes by the author's order.
 
 **An anchor skill as a supporting skill of a task** gets nothing, and it has no direct state. Evidence may name it — then at the transfer it goes as it is, — but the model does not read it now. The evidence carries it among the supporting skills of the task and of the item — for future versions.
 
@@ -561,8 +559,7 @@ With each state the model gives the skills that teach — by full ID, with their
 - a grade 3 child connected both maths modules and has not solved the school one yet — "does not know", "no evidence";
 - the same child after two pages of school maths where the skill of division with remainder is mastered — "knows" `core.division-with-remainder`;
 - a grade 5 learner connected only olympiad maths — "unknown", "nobody to teach", and the lesson is not held back. If they connect school maths too — "does not know", "no evidence", and what happens with the lesson the engine decides;
-- an adult disconnected school maths, where the skill is mastered — "knows"; where it is not mastered — "unknown", "nobody to teach": a disconnected module does not hold olympiad skills back;
-- an essay module does not name `teaches`, and it has no anchor skills.
+- an adult disconnected school maths, where the skill is mastered — "knows"; where it is not mastered — "unknown", "nobody to teach": a disconnected module does not hold olympiad skills back.
 
 In standalone there is one module, and there are no anchor skills there: this rule has no counterpart in it.
 
@@ -588,7 +585,7 @@ The append-only evidence log is the source of truth, and the skills' state is `a
 - **Locality.** A step reads only the graph of the module of its own evidence. So the graphs that come only at reading — of connected modules without evidence — and extra graphs change nothing, and a module that enters the log for the first time does not touch others. This is the rule for future versions too: a step that read others' graphs would make the cache depend on modules outside the log, while the cache holds only what the log, the graphs of the log's modules and the version of `learner-model` set.
 - **The input "graphs"** names, for the module of each piece of evidence being appended, the graph of its current version with `retired_skills` — or "no current version". At recomputation these are all modules of the log, and at appending the modules of the new evidence and of the tail. A module of evidence without an entry is an error: otherwise appending would silently not transfer what recomputation will transfer. Evidence of a module without a current version moves nothing and waits in the log until a version appears, and its release will change the cache's mark.
 
-**Evidence** is one per finished attempt. An attempt of a task with a rubric and an attempt that was left or abandoned without wrong answers do not give it (О-17). It carries observations — what there was in the attempt — not the model's conclusions: the rule of the weights of evidence reads them now, and another rule will read them later, by recomputation. It holds everything that `spec` names for evidence and everything that the model reads, and beyond that a little for future versions: the IDs of bands, the supporting skills, the places of items for traps and the number of wrong answers before the first "correct". The first three are the module's content, not the learner's data, and the fourth is what partial credit cannot be introduced without later. Nothing more: the learner's data are kept at a minimum.
+**Evidence** is one per finished attempt. An attempt that was left or abandoned without wrong answers does not give it. It carries observations — what there was in the attempt — not the model's conclusions: the rule of the weights of evidence reads them now, and another rule will read them later, by recomputation. It holds everything that `spec` names for evidence and everything that the model reads, and beyond that a little for future versions: the IDs of bands, the supporting skills, the places of items for traps and the number of wrong answers before the first "correct". The first three are the module's content, not the learner's data, and the fourth is what partial credit cannot be introduced without later. Nothing more: the learner's data are kept at a minimum.
 
 About the attempt:
 
@@ -600,11 +597,12 @@ About the attempt:
 | the module's start band — place and ID | θ₀ by place, by the start above; does not read the ID |
 | the task's skills — primary, by full ID, and supporting, by full ID or `core.<name>` | primary — P, the step and the count, as above; does not read the supporting ones |
 | the provenance of the key and of the skill tags — the author, the solver, an adult or AI | the weight, by the weights of evidence above |
-| the outcome — from the first submission, after hint number k, with a sketch hint, solution shown, left, unchecked | the weight and help, by the weights of evidence above |
+| the outcome — from the first submission, after hint number k, with a sketch hint, solution shown, left, unchecked, answers used up | the weight and help, by the weights of evidence above |
 | the time of practice — the time of the attempt's last action, in whole seconds UTC | retention and stability, by forgetting above |
 | technique — at a step and on request, whether each was there | on request — help, at a step — nothing |
 | whether "hint" gave the task's leading question, from kind 2 | help; in kind 1 not recorded and read as "did not give" |
 | how many times the learner asked "explain differently" | nothing |
+| how many rungs the learner raised by "More hint", with no wrong answer, from kind 5 | nothing; in kinds 1 to 4 not recorded and read as 0 |
 | whether the solution of this task went to the device earlier; a template has no such fact | help |
 
 About each item, by place, from 1:
@@ -637,6 +635,8 @@ About each trap that the program found, once per piece of evidence:
 
 **Kind 4** adds field 22 `goal_set`, but unlike fields 20 and 21 only a goal set writes it: the record is then no attempt but a goal for the tutor that an adult set, the third fact of the log, which `api` appends when the goal changes, and `GoalSet(items, at)` gives it. It holds `kind`, `practice_time` — when the goal was set — and `goal_set`, its items in order, each an area — the code of the format's closed list, by its spelling — or a full skill ID, none when the goal was removed; the record names no task, no module and no package, and no field of an attempt. The codec and `Append` refuse a goal set of a kind before 4, with any fact of an attempt, with more than three items, an item twice, an item that is not exactly one of an area and a skill, or a skill that is no full skill ID, `<publisher>/<module>/skill/<ID>`, and the reader reads such bytes as corrupt: the engine reads the items by their places, so such a goal has no reading. Whether an area is on the format's list and a skill in a graph, and that the goal changed at all, `api` checks. The strict reader takes a record with field 22 as a goal set: it requires `kind`, `practice_time` and field 22, refuses any field of an attempt and field 22 below kind 4, and an item must be exactly one of its two fields, not empty; attempts and corrections of kind 4 write what kind 3 wrote and no field 22. `Append` and `Recompute` take a goal set with no entry in the graphs and move nothing: it is no evidence of a skill, so `Read` and the transfer by `retired_skills` never see it, and a log with goal sets anywhere gives the bits it gives without them. An item stays in the log as it was set; which skills it leads to when its skill is retired or its module gone is the engine's. The time is `practice_time`, as the correction's, so that every record of the log has its time in one field, and a replay up to a moment reads them alike. In the export the record is a line of the log of its own, and the comment of field 22 in `evidence.proto` says what it is.
 
+**Kind 5** adds field 23 `rungs_raised_count` as kind 2 added field 20: how many rungs of the hint ladder the learner raised by "More hint", with no wrong answer — a fact that `spec`'s list of evidence names and the model does not read. Every attempt and correction of kind 5 writes it, 0 too, and the strict reader requires it there; it is refused below kind 5, so the bytes of kinds 1 to 4 stay as they were, and there it is "not recorded" and read as 0. A correction and a goal set hold 0: a correction writes it with every other field of an attempt it leaves empty, and a goal set writes it never. An earlier version skips it, and computes the same, since no version reads it.
+
 Standalone did not read a profile newer than itself, because the earlier instance would rewrite the file and lose the unknown ([standalone@89986bc](https://github.com/mathtrail/mathtrail-standalone/blob/89986bc/docs/architecture/04-profile.md)). Nobody rewrites the log, and reading it while skipping the unknown loses nothing.
 
 **The transfer** by `retired_skills` goes inside the step, at recomputation and at appending, by the graph of the module's current version, and the log does not change. Each recorded primary skill x of an item goes to the skills map(x):
@@ -645,7 +645,7 @@ Standalone did not read a profile newer than itself, because the earlier instanc
 |---|---|
 | in `skills`, with assessability `verdict` | x itself |
 | in `retired_skills` | the skills of its `replaced_by` with `verdict`; at `[]` — nobody |
-| in `skills`, but now with `rubric` or `none` | nobody: such skills have no state |
+| in `skills`, but now with `none` | nobody: such skills have no state |
 | neither here nor there | nobody, without an error: the evidence waits until the graph names the skill |
 
 - **The share.** J is the number of recorded primary skills of the item whose map(x) is not empty. Skill s gets in the item the share |{x ∈ primary of the item : s ∈ map(x)}| / J of the step of δ. Without a major version this is the 1/J of the weights of evidence above. Each part of a split skill gets the earlier one's share whole, a merged skill the sum of the shares, and a skill that reached no one does not take a share from others.
@@ -694,7 +694,7 @@ A repeat with an earlier version of `learner-model` runs with its code, not the 
 **How the tests check the platform's condition for the library:**
 - a property: for random synthetic logs and graphs, appending one at a time, with encoding and decoding of the state between the steps, gives the same bytes as recomputation. The logs are with any evidence filtered out, with extra graphs, with time going backward and with two first pieces of evidence of a module at different grades;
 - a module without an entry in the input "graphs" is an error, and "no current version" — the evidence waits;
-- transfer vectors: renaming, splitting, merging in one item and in different ones, `[]`, an unknown skill, a skill that became `rubric`, a chain of retirements;
+- transfer vectors: renaming, splitting, merging in one item and in different ones, `[]`, an unknown skill, a skill that became `none`, a chain of retirements;
 - the boundary of the thresholds: pages of 8 and 13 items give n = 5 and m = 5;
 - reading kinds: evidence of each earlier kind and evidence of a kind newer than its own — with an unknown field, check kind, verdict and outcome; a goal set, which moves nothing;
 - golden vectors — the state by the log, bit for bit, on the builds named below, with the build and the same bits;
@@ -713,7 +713,7 @@ A repeat with an earlier version of `learner-model` runs with its code, not the 
 - the input "graphs", the start band and the tolerance at the thresholds are in code as above, with the learner's state, and reading the unknown as above, with the weights of evidence;
 - the checks — by the tests from the list above:
   - the property "what is appended equals what is recomputed" — on logs with retired skills, evidence filtered out and an extra graph;
-  - transfer vectors — the equality of a recomputation with the old IDs and of a log with the new ones, by the bytes of the state: renaming, splitting next to another skill, merging in one item and in different ones, `[]`, an unknown skill, a skill that became `rubric`, a replacement with `rubric`, a chain and traps;
+  - transfer vectors — the equality of a recomputation with the old IDs and of a log with the new ones, by the bytes of the state: renaming, splitting next to another skill, merging in one item and in different ones, `[]`, an unknown skill, a skill that became `none`, a replacement with `none`, a chain and traps;
   - the boundary of the thresholds on a log with a transfer;
   - evidence of a kind newer than its own — by bytes;
   - the golden log `testdata/fold/transfer.txt` — a module through three versions.
@@ -811,7 +811,7 @@ A skill has:
 | Field | What is in it | Who reads it |
 |---|---|---|
 | ID | the full ID of a module's skill | all |
-| assessability | `verdict`, `rubric` or `none` | the model — only `verdict` has a state; the engine — where it adapts to the learner |
+| assessability | `verdict` or `none` | the model — only `verdict` has a state; the engine — where it adapts to the learner |
 | `teaches` | the IDs of anchor skills, `core.<name>` | knowing an anchor skill |
 | bands where it is taught | the places of the bands | "mastered", mastery of an anchor skill |
 | prerequisites | the full IDs of the module's skills and the IDs of anchor skills | the engine; the model does not read them |
@@ -871,10 +871,10 @@ An experiment confirmed this: `buf convert` with `use_proto_names=true` turned e
 **There is no protobuf runtime.** `google.golang.org/protobuf` is a third-party module, which the dependencies above do not take, and its deterministic output is promised only within one binary: "It is not guaranteed to remain stable over time" ([protobuf@v1.36.12](https://pkg.go.dev/google.golang.org/protobuf@v1.36.12/proto#MarshalOptions)). Recomputation, though, compares the bytes of the state between builds and versions of Go.
 
 **In code:**
-- the types are at the root of the module: the graph `Graph` and `NewGraph`, which derives the bands where a skill is taught; the input "graphs" `Graphs`; the task description `Task`; the evidence `Evidence`, where the task description is `Task`, and what happened with the items in the attempt is `Items` by place; the state `State`; the types of the reading's output. A field that may be absent by its meaning is a value and a flag beside it, without pointers. The kinds are `EvidenceKind = 4` and `StateKind = 2`; what the later kinds added is `CheckKindTime` and `Evidence.LeadingQuestionOnRequest`, `Evidence.LevelSetByAdult`, `Evidence.HasGoalSet` and `GoalItems` of the type `GoalItem`, `ModuleState.FailuresInARow` and `TrialEndedByAdult`, `ModuleReadout.LevelBand` and `HasLevelBand`, and the operations `LevelCorrection(module, band, start, at)`, which gives the evidence of a correction, and `GoalSet(items, at)`, which gives that of a goal set. The rules in place of a calibration are `rules.go`, and `startLevel` and `levelBand` are in `model.go`;
-- the schema — `common.proto`, `evidence.proto` and `state.proto` in `proto/novatrail/learnermodel/v1/`, `buf.yaml` at the root. What an earlier kind lacks: `CHECK_KIND_TIME = 5` in `common.proto`, which needs no kind; `leading_question_on_request = 20` of evidence of kind 2, `level_set_by_adult = 21` of kind 3, and `goal_set = 22` of kind 4, with the messages `GoalSet` and `GoalItem`, written in a goal set alone, in `evidence.proto`; `failures_in_a_row = 9` and `trial_ended_by_adult = 10` of `ModuleState` of a state of kind 2 in `state.proto`, which a state of kind 2 always writes and requires and the reader refuses in a state of kind 1. Field 8 of `ModuleState`, `last_evidence_in_trial`, is in every kind of state, always written and required;
+- the types are at the root of the module: the graph `Graph` and `NewGraph`, which derives the bands where a skill is taught; the input "graphs" `Graphs`; the task description `Task`; the evidence `Evidence`, where the task description is `Task`, and what happened with the items in the attempt is `Items` by place; the state `State`; the types of the reading's output. A field that may be absent by its meaning is a value and a flag beside it, without pointers. The kinds are `EvidenceKind = 5` and `StateKind = 2`; what the later kinds added is `CheckKindTime` and `Evidence.LeadingQuestionOnRequest`, `Evidence.LevelSetByAdult`, `Evidence.HasGoalSet` and `GoalItems` of the type `GoalItem`, `Evidence.RungsRaisedCount`, `ModuleState.FailuresInARow` and `TrialEndedByAdult`, `ModuleReadout.LevelBand` and `HasLevelBand`, and the operations `LevelCorrection(module, band, start, at)`, which gives the evidence of a correction, and `GoalSet(items, at)`, which gives that of a goal set. The rules in place of a calibration are `rules.go`, and `startLevel` and `levelBand` are in `model.go`;
+- the schema — `common.proto`, `evidence.proto` and `state.proto` in `proto/novatrail/learnermodel/v1/`, `buf.yaml` at the root. What an earlier kind lacks: `CHECK_KIND_TIME = 5` in `common.proto`, which needs no kind; `leading_question_on_request = 20` of evidence of kind 2, `level_set_by_adult = 21` of kind 3, and `goal_set = 22` of kind 4, with the messages `GoalSet` and `GoalItem`, written in a goal set alone, and `rungs_raised_count = 23` of kind 5, in `evidence.proto`; `failures_in_a_row = 9` and `trial_ended_by_adult = 10` of `ModuleState` of a state of kind 2 in `state.proto`, which a state of kind 2 always writes and requires and the reader refuses in a state of kind 1. Field 8 of `ModuleState`, `last_evidence_in_trial`, is in every kind of state, always written and required;
 - the comments of the `.proto` are written for the reader of the export: `api` puts the three files of the version that computed beside the JSON of the log and the state, into `api/proto/novatrail/learnermodel/v1/`. Each field says what it means, in what units, what "not written" is for it and which fields the model does not read; the fields of help say that an answer with them does not set "mastered", field 21 what a correction is, and field 22 what a goal set is and that the model does not read it;
-- the codec — `EncodeEvidence`, `DecodeEvidence`, `EncodeState` and `DecodeState` over `internal/wire`. The writer and the reader are strict: the writer does not write values without a flag, strings not in UTF-8, or duplicates, and the reader counts as corruption a field of the wrong wire type, a non-repeated field twice, the absence of a field that every kind writes, and elements not in canonical order. A field of a later kind is written from its kind on, required there and refused in an earlier kind, so the bytes of an earlier kind from `api`'s log stay the same bytes; field 22 is refused below kind 4 and written only in a goal set, which writes nothing else but its kind and time. What the reader accepted, the writer gives back as the same bytes;
+- the codec — `EncodeEvidence`, `DecodeEvidence`, `EncodeState` and `DecodeState` over `internal/wire`. The writer and the reader are strict: the writer does not write values without a flag, strings not in UTF-8, duplicates, or a count of "explain differently" or of rungs raised below 0, and the reader counts as corruption a field of the wrong wire type, a non-repeated field twice, the absence of a field that every kind writes, and elements not in canonical order. A field of a later kind is written from its kind on, required there and refused in an earlier kind, so the bytes of an earlier kind from `api`'s log stay the same bytes; field 22 is refused below kind 4 and written only in a goal set, which writes nothing else but its kind and time. What the reader accepted, the writer gives back as the same bytes;
 - in the step, `knownChecks` knows `time`, and an item with it gives an answer, an answer of the trial series and P in `Readout.Task`; `helped` counts a leading question as help too;
 - `Read(s, g, t₀, grade, engine modules)` and `Readout.Task(task)` — `readout.go`. For a module the output carries `TrialOver` — n ≥ 5 − ε —, `LastInTrial` from the state, the band the level stands in and the module's traps: which traps are frequent, `engine` decides, and a trap without skills with a state is counted only for the module; for a skill with practice — the number of pieces of evidence, the time of the last practice, θ + δ, v, R at t₀ and the traps, and for a mastered one also the mastery band `BandRef`, R · q at t₀ and the review date, by the functions of forgetting. `Readout` holds a copy of the state, the graphs, t₀ and the grade for `Task` and `SkillLevel`;
 - `Readout.SkillLevel(module, skill)` — `level.go`: for a skill with a state that the current graph gives a verdict, of its `BandsTaught`, ascending, the highest place not above the band the module's level stands in, else the lowest — so too when the level stands below the lowest band —, and the chance by `beta` at the middle difficulty and `detmath.Sigmoid`, the spread by `math.Sqrt`. It reads the state and the graph `Read` took, so a replay read at a moment gives the level of that moment;
@@ -890,7 +890,7 @@ An experiment confirmed this: `buf convert` with `use_proto_names=true` turned e
   - the reading — the example of forgetting above through `Read` and `Readout.Task`, the P of the reading equals the P of the step bit for bit, in the series and after it, the rejections and the property on random logs;
   - `goal_test.go`: the golden goal set and a goal removed, what a goal set must be by the writer, `Append` and the reader, and every golden log with goal sets first, in its middle and last, appended and recomputed to the bits it gives without them;
   - `history_test.go`: the history of the map, below with it;
-  - `level_test.go`: a skill's level at a band of the module's level, below the band, above the highest and below the lowest, equal to σ of the reading's θ + δ and v, and none for a skill taught at no band, a retired one, one now with a rubric, one with no practice, a module with no state, no current version or no bands;
+  - `level_test.go`: a skill's level at a band of the module's level, below the band, above the highest and below the lowest, equal to σ of the reading's θ + δ and v, and none for a skill taught at no band, a retired one, one now without a verdict, one with no practice, a module with no state, no current version or no bands;
   - `level_internal_test.go`: with no uncertainty the three chances are equal;
   - `rules_test.go`: the start below the band of the grade, the band the level stands in at its edges, the correction and its repeat, in the band already, in the series and as the first evidence, what a correction must be and a band above the highest, the guard on single answers, on a choice of two and on pages, its floor, and its state in both kinds of state;
   - the reference `TaskReference` in `task_reference_internal_test.go` — `Task` of the version `v0.1.5`: its checks word for word, and P is `chanceOf` as the step calls it, with R anew and the shares of transfer. `TestTaskIsReference` compares with it P to the bit and the rejections to the word on the prefixes of the golden logs, on the random logs of the property and on the benchmark's pool, with the variants of each task; `TestTaskAllocatesOnce` holds one allocation per call on the pool, and `TestTaskConcurrently` holds calls from several goroutines at once under `-race`. The benchmark is `BenchmarkReadoutTask`, a synthetic module of the form of `olympiad-math` 0.1.1 in four states (measurements 2).

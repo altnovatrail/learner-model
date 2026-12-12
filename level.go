@@ -28,7 +28,7 @@ type SkillLevel struct {
 //
 // It gives false for a module with no state or no current version, a skill with no practice in
 // the module, and a skill the current version does not assess with a verdict — a retired one,
-// whose evidence the skills that replaced it carry, or one now with a rubric — or teaches at no
+// whose evidence the skills that replaced it carry, or one now without a verdict — or teaches at no
 // band, as in a module with no bands.
 func (r Readout) SkillLevel(module, skill string) (SkillLevel, bool) {
 	mi, ok := r.state.moduleIndex(module)

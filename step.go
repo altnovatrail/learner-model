@@ -103,7 +103,7 @@ func itemSkills(t Task, item TaskItem) []string {
 // transfer gives the skills of the graph a recorded skill goes to, by ID: the skill itself,
 // when it is a skill of the graph with a verdict; the replacements with a verdict of a retired
 // skill, which the graph names among its own skills, so that a chain of retirements is one step
-// already; and none for a skill that now has a rubric or none, and for one the graph does not know
+// already; and none for a skill now without a verdict, and for one the graph does not know
 // — its evidence waits until a version names it. The skill itself is the graph's own element, with
 // no copy, so the result is only read.
 func transfer(g *Graph, id string) []Skill {

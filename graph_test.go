@@ -19,7 +19,7 @@ func graphInput() ([]lm.Band, []lm.Skill, []lm.RetiredSkill, []lm.Task) {
 			Tier: 2, BandsTaught: []int32{9}},
 		{ID: skill("addition"), Assessability: lm.AssessabilityVerdict, Teaches: []string{"core.b", "core.a"}, Tier: 1},
 		{ID: skill("comparison"), Assessability: lm.AssessabilityVerdict, Tier: 1},
-		{ID: skill("essay"), Assessability: lm.AssessabilityRubric, Tier: 1},
+		{ID: skill("drawing"), Assessability: lm.AssessabilityNone, Tier: 1},
 	}
 	retired := []lm.RetiredSkill{
 		{ID: skill("minus"), ReplacedBy: []string{skill("subtraction")}},
@@ -31,7 +31,7 @@ func graphInput() ([]lm.Band, []lm.Skill, []lm.RetiredSkill, []lm.Task) {
 		{ID: "t3", Band: lm.BandRef{Place: 3, ID: "grade-4"}, Difficulty: 5, Supporting: []string{skill("comparison")},
 			Items: []lm.TaskItem{
 				{Place: 1, OwnSkills: true, Primary: []string{skill("comparison")}},
-				{Place: 2, Primary: []string{skill("essay")}}, // not its own skills: they do not count
+				{Place: 2, Primary: []string{skill("drawing")}}, // not its own skills: they do not count
 			}},
 		{ID: "t4", Band: lm.BandRef{Place: 2, ID: "grade-3"}, Difficulty: 2, Primary: []string{skill("subtraction")}},
 		// Every item names its own skills: the task's primary skill is trained by none of them.
@@ -54,7 +54,7 @@ func TestNewGraph(t *testing.T) {
 	want := map[string]string{
 		skill("addition"):    "[1] [core.a core.b] [] 1",
 		skill("comparison"):  "[3] [] [] 1",
-		skill("essay"):       "[] [] [] 1",
+		skill("drawing"):     "[] [] [] 1",
 		skill("subtraction"): "[1 2] [] [" + skill("addition") + "] 2",
 	}
 	if fmt.Sprint(got) != fmt.Sprint(want) {
