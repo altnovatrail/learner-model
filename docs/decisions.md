@@ -750,7 +750,7 @@ The numbers of the start (Д5) and ρ and τ₀ (Д6, Д7) were not explored: th
 
 ## The speed of CI and the tag v0.18.4 of `spec`
 
-**R43. CI is fast, and what its checks prove stays the same. `ci-test` runs the tests twice, each a check of its own: `go test -race`, then the coverage with `-covermode=set`. The gate is four jobs "Gate / part k", each `sim`'s `just gate-part k 4`, and after them the check "Gate", `just gate-check bands`, all on `ubuntu-24.04-arm`, with `sim`'s cache of Go by the steps of `sim`'s `gate.yml` word for word. "Proto" takes the image of the stage `toolchain` by the restore and the script of the image steps of `.github`'s composite action `toolchain` word for word, with `SAVE` `"false"`, and no cache of Go. `.devcontainer/` is the output of `spec`'s template, with the stage `toolchain-core`, in which the release builds and which `toolchain` adds nothing to.** How the jobs run is in `.github/workflows/ci.yml`, the `justfile` and [architecture.md](architecture.md).
+**R43. CI is fast, and what its checks prove stays the same. `ci-test` runs the tests twice, each a check of its own: `go test -race`, then the coverage with `-covermode=set`. The gate is four jobs "Gate / part k", each `sim`'s `just gate-part k 4`, and after them the check "Gate", `just gate-check bands`, all on `ubuntu-24.04-arm`, with `sim`'s cache of Go by the steps of `sim`'s `gate.yml` word for word. "Proto" takes the image of the stage `toolchain` by `.github`'s composite action `toolchain`, without its save and with no cache of Go, and the jobs of the gate take `sim`'s by the same action. `.devcontainer/` is the output of `spec`'s template, with the stage `toolchain-core`, in which the release builds and which `toolchain` adds nothing to.** How the jobs run is in `.github/workflows/ci.yml`, the `justfile` and [architecture.md](architecture.md).
 
 — *Why:*
 - the gate was the longest path of CI, and `-race` with `-covermode=atomic` in one run took four times the two runs apart (measurements 3.1 spec; measurements 8);
@@ -764,7 +764,7 @@ The numbers of the start (Д5) and ρ and τ₀ (Д6, Д7) were not explored: th
 - the two runs of `ci-test` at once: both use the runner's processors, and two outputs at once would mix in the log;
 - `sim`'s `gate.yml` called by its tag: its check is "Gate / <name>", not "Gate", so the ruleset of `main`, a setting outside the repository, would change, or a job "Gate" after it would add a job to the path; the gate stays a job of the caller's own, as `engine` keeps it;
 - the gate on amd64 or on both: amd64 is slower by about a minute, and both would repeat what `sim`'s CI holds;
-- the composite action `toolchain` itself in "Proto": it is for a job that runs Go, and would take the caches of Go and save the image on `main`;
+- the steps of the composite action copied into "Proto" and the jobs of the gate: a release of `.github` that changes them would reach the copies only by hand, and a copy with another key builds the image on every run;
 - a save of the image by "Proto": `go.yml`'s job `toolchain` saves the same key on a push to `main`, and a second save would race it for nothing;
 - "Proto" in `toolchain-core`: the two stages hold the same here, and `go.yml` keeps one entry of `toolchain` for every job, which "Proto" shares.
 
