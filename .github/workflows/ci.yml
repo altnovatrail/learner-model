@@ -23,17 +23,17 @@ concurrency:
 jobs:
   secrets:
     name: Secrets
-    uses: altnovatrail/.github/.github/workflows/secrets.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
+    uses: altnovatrail/.github/.github/workflows/secrets.yml@87371f5b89a78c54847e2034c766a3a77393144c # v0.1.39
 
   # A pull request's commits are what it checks; a push to main has been checked as one.
   dco:
     name: DCO
     if: github.event_name == 'pull_request'
-    uses: altnovatrail/.github/.github/workflows/dco.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
+    uses: altnovatrail/.github/.github/workflows/dco.yml@87371f5b89a78c54847e2034c766a3a77393144c # v0.1.39
 
   documents:
     name: Documents
-    uses: altnovatrail/.github/.github/workflows/documents.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
+    uses: altnovatrail/.github/.github/workflows/documents.yml@87371f5b89a78c54847e2034c766a3a77393144c # v0.1.39
 
   # The repository's Go code, by its own ci- recipes in its toolchain stage, and the coverage of its
   # tests, which the shared workflow sends to Codecov. same-bits holds the bits the same on every
@@ -47,7 +47,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: altnovatrail/.github/.github/workflows/go.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
+    uses: altnovatrail/.github/.github/workflows/go.yml@87371f5b89a78c54847e2034c766a3a77393144c # v0.1.39
     with:
       same-bits: true
 
@@ -74,7 +74,7 @@ jobs:
       # toolchain for every job, and this one shares it. buf, tar and gzip are all this job runs: it
       # names no check, and so takes no cache of Go.
       - name: Toolchain image
-        uses: altnovatrail/.github/.github/actions/toolchain@85757a593bd4005b1f1349049e91c8fc424f2ec2 # e56, before v0.1.39
+        uses: altnovatrail/.github/.github/actions/toolchain@87371f5b89a78c54847e2034c766a3a77393144c # v0.1.39
         with:
           save-image: "false"
 
@@ -161,7 +161,7 @@ jobs:
       # to main. No check is named: the gate keeps its caches of Go itself, above, which hold the
       # modules of two checkouts.
       - name: Toolchain image
-        uses: altnovatrail/.github/.github/actions/toolchain@85757a593bd4005b1f1349049e91c8fc424f2ec2 # e56, before v0.1.39
+        uses: altnovatrail/.github/.github/actions/toolchain@87371f5b89a78c54847e2034c766a3a77393144c # v0.1.39
         with:
           dockerfile: sim/.devcontainer/Dockerfile
           save-image: ${{ matrix.part == 0 }}
@@ -237,7 +237,7 @@ jobs:
       # The image the parts took, from the same entry; on a miss it is built and not saved, since the
       # first part saves it.
       - name: Toolchain image
-        uses: altnovatrail/.github/.github/actions/toolchain@85757a593bd4005b1f1349049e91c8fc424f2ec2 # e56, before v0.1.39
+        uses: altnovatrail/.github/.github/actions/toolchain@87371f5b89a78c54847e2034c766a3a77393144c # v0.1.39
         with:
           dockerfile: sim/.devcontainer/Dockerfile
           save-image: "false"
