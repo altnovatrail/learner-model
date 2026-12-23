@@ -4,7 +4,7 @@
 >
 > **Rule:** do not propose again what was rejected without new facts. If a decision has to change, ask the author and rewrite its entry in its place, and every entry the change touches: an entry is its text in force — what was decided, why, what was rejected and what a change of it edits —, git keeps the old text, and the commit says why. An entry's number stands in its heading alone: an entry cites no other entry and no section, says in words what it rests on, and carries no date of who decided it and no amendment; a fact that no run of ours checks cites its one record of [sources.md](sources.md), and a measurement its record of [measurements.md](measurements.md). An entry that still has dated amendments is rewritten whole, its amendments folded in, when a task touches it.
 >
-> The repository was set up on 2026-10-19 from the template of `spec` v0.1.0; a move to a tag of `spec` is its commit, with no entry here; an entry of such a move written before this rule keeps its number as one sentence, since the numbers go without gaps, and holds no decision. How it comes to differ from the template — the tools in the devcontainer, the rules in RUN.md — is recorded here as a decision. Next number — R53.
+> The repository was set up on 2026-10-19 from the template of `spec` v0.1.0; a move to a tag of `spec` is its commit, with no entry here; an entry that decides nothing any more leaves, and a number that left is not given again. How it comes to differ from the template — the tools in the devcontainer, the rules in RUN.md — is recorded here as a decision. Next number — R53.
 >
 > Open questions that concern several repositories — О-, П-, Т- — are in the registers of `spec`, in `spec/docs/product.md`, `spec/docs/privacy.md` and `spec/docs/repositories.md`. What is still to decide in the component itself is in [architecture.md](architecture.md).
 
@@ -20,8 +20,6 @@
 - carrying the template's changes of the container over selectively, or moving the submodule without them: the container would differ from `spec`'s with no decision holding the difference.
 
 — *Consequence:* `.devcontainer/`; `.claude/rules/ci.md`; CLAUDE.md.
-
-**R02. The move to `spec` v0.6.3 holds no decision of its own in force; what it brought is its commit and `spec`'s release.**
 
 ## The learner model
 
@@ -107,10 +105,6 @@
 - naming the stability S, as FSRS does: S is the outcome of an answer.
 
 — *Consequence:* [architecture.md](architecture.md); `CLAUDE.md`; `README.md`; `model.go`, `step.go`, `readout.go` and their tests; `testdata/fold/`; [run/DEBT.md](../run/DEBT.md).
-
-## The tag of `spec` v0.6.6
-
-**R05. The move to `spec` v0.6.6 holds no decision of its own in force; what it brought is its commit and `spec`'s release.**
 
 ## Weights of evidence
 
@@ -274,10 +268,6 @@
 
 — *Consequence:* [architecture.md](architecture.md); `CLAUDE.md`; `README.md`; `types.go`, `evidence.go`, `state.go`, `readout.go`, `errors.go`, `graph.go`, `codec.go`, `codec_check.go`, `codec_read.go` and their tests; `internal/wire/`; `proto/`, `buf.yaml`; `testdata/wire/`; `justfile`; `.github/workflows/ci.yml`.
 
-## The `spec` tag v0.9.3
-
-**R11. The move to `spec` v0.9.3 holds no decision of its own in force; what it brought is its commit and `spec`'s release.**
-
 ## Code before the gate of `sim`
 
 **R12. The model's first version is the baseline, not a candidate: its code, CI and first signed release, `v0.1.0`, came before the first tag of `sim`, checked by its own tests, by the property "appended equals recomputed" and by standalone's test vectors. Every change of the model after it passes the gate of `sim`, a required check of the ruleset of `main`; a later patch with the same code and schema the gate checks like any commit.**
@@ -328,10 +318,6 @@
 
 — *Consequence:* an edit of the `justfile` or `.devcontainer/Dockerfile` releases the next patch with the same code and schema, by the release's `paths`. — `.devcontainer/`, `justfile`, `.github/dependabot.yml`; CLAUDE.md; [architecture.md](architecture.md).
 
-## The `spec` tag v0.9.5
-
-**R15. The move to `spec` v0.9.5 holds no decision of its own in force; what it brought is its commit and `spec`'s release.**
-
 ## The first release
 
 **R16. `learner-model` is released by the shared `release.yml` of `.github`, on the line its `RELEASE_LINE` names, when a commit of `main` with green CI changes a path of its `paths`: the code but its tests and `testdata/`, `go.mod`, the schema, the license, the `justfile`, `.devcontainer/Dockerfile` whole and `release.yml` itself. Go consumers take the code as the Go module by the tag; the release's one file is the schema archive `learner-model-proto-<version>.tar.gz`, the same bytes on every build, signed keylessly and checked by `spec`'s `release-verify`. Immutable releases and the ruleset `v-tags` — `refs/tags/v*`, no update, deletion or non-fast-forward, no bypass — are on.** How the archive is built and checked is `release-files` and `ci-release` of the `justfile`; the release in CI is in [architecture.md](architecture.md); the line, the file and the commands to take and verify a release are in [README.md](README.md) of `docs/`, and the repository's README.md has none. An edit of what the file is built with releases a patch with the same code and schema, and no task bypasses it.
@@ -354,10 +340,6 @@
 
 — *Consequence:* `.github/workflows/release.yml`, `.github/workflows/ci.yml`, `justfile`; README.md; [README.md](README.md); [architecture.md](architecture.md); the ruleset `v-tags`.
 
-## The `spec` tag v0.9.9
-
-**R17. The move to `spec` v0.9.9 holds no decision of its own in force; what it brought is its commit and `spec`'s release.**
-
 ## Shared checks of the same bits
 
 **R18. The checks of the same bits are the shared jobs of `go.yml` of `.github` with the input `same-bits` — "Go / targets", "Go / fma-diff", "Go / arm64" and "Go / rules" —, and the lists of the rules of code are this repository's data, `.github/coderules.json`. The repository keeps no recipes, jobs, rules test or controls of its own for them, and the ruleset `main` requires the four checks.** What each job runs and why each list holds what it holds is in [architecture.md](architecture.md).
@@ -374,17 +356,13 @@
 
 — *Consequence:* `.github/coderules.json`, `.github/workflows/*.yml`, `justfile`; CLAUDE.md, README.md; [architecture.md](architecture.md); `run/DEBT.md`, Д10 and Д11. An edit of the `justfile` or `release.yml` gives a release.
 
-## The `spec` tag v0.9.16
-
-**R19. The move to `spec` v0.9.16 holds no decision of its own in force; what it brought is its commit and `spec`'s release.**
-
 ## The gate of `sim`
 
 **R20. The gate of `sim` is the check "Gate" of `.github/workflows/ci.yml`, required by the ruleset of `main` with `integration_id` 15368, the parts no required check: four jobs "Gate / part k", each `sim`'s `just gate-part k 4`, then "Gate", `just gate-check bands`, all in the stage `toolchain` of `sim`'s devcontainer of the same tag, with the pull request's code in `GATE_LEARNER_MODEL`, on every pull request and every commit of `main`, on `ubuntu-24.04-arm`, with `sim`'s cache of Go and 15 minutes a job. `sim` comes from git by the tag and the SHA of its commit, `SIM_TAG` and `SIM_COMMIT` in the workflow's `env`, and each part first checks by `git ls-remote` that the tag names that commit. The gate stands on the latest tag of `sim`, taken only once `just gate exact` on the code of `main` is green to the bit; while a round of candidates is explored and judged, on the tag the round runs on. A candidate that moves the numbers is merged only after `sim` records its bands at the candidate's commit and tags them; then this repository's session raises the pin, and `sim` moves its base to the model's release.** How the jobs and the check of a new tag are built is in [architecture.md](architecture.md); what a pin brings — the base, the modules, the bands — is `sim`'s `gate.json` at its tag.
 
 — *Why:*
-- The tag and the SHA in `env`: so `spec`'s rule of the gate and `sim`'s README ask of a caller ([sim@09e5a84](https://github.com/altnovatrail/sim/blob/09e5a84/README.md)); the SHA holds the code, the tag the reader and the check, and a tag moved by mistake stops in seconds.
-- `sim`'s recipes: they already write `go.work`, take `engine` from `gate.json` and check the build and the bands, and `GATE_LEARNER_MODEL` is their input for the caller ([sim@09e5a84](https://github.com/altnovatrail/sim/blob/09e5a84/README.md)).
+- The tag and the SHA in `env`: so `spec`'s rule of the gate and `sim`'s `docs/README.md` ask of a caller ([its `docs/README.md` at v0.1.50](https://github.com/altnovatrail/sim/blob/d3e331e49a01ed96ca87c5c8b51a88dad84dc372/docs/README.md)); the SHA holds the code, the tag the reader and the check, and a tag moved by mistake stops in seconds.
+- `sim`'s recipes: they already write `go.work`, take `engine` from `gate.json` and check the build and the bands, and `GATE_LEARNER_MODEL` is their input for the caller ([its `docs/README.md` at v0.1.50](https://github.com/altnovatrail/sim/blob/d3e331e49a01ed96ca87c5c8b51a88dad84dc372/docs/README.md)).
 - `sim`'s stage `toolchain`: the gate checks the line `go` and the Go it is built with, and `spec`'s rule of the gate names `sim`'s devcontainer of the same tag, so Go, just and git are the harness's.
 - Four parts: the gate was the longest path of CI (measurements 8). The parts give the numbers of `just gate` to the bit, since a learner comes from its seeds alone, and `sim`'s merge holds them together ([sim@0a31313](https://github.com/altnovatrail/sim/blob/0a31313/justfile)).
 - arm64: a part splits its share by the runner's processors, so all five jobs run on one kind of runner; arm64 is standard ([github/docs@e0b0c90](https://github.com/github/docs/blob/e0b0c90/data/reusables/actions/supported-github-runners.md)) and free for a public repository (sources 5.1), `sim`'s gate runs faster there than on amd64, and `sim`'s CI holds its numbers to amd64's bits. The cache's steps are `sim`'s own and spare five jobs the build of the bench.
@@ -441,10 +419,6 @@
 
 — *Consequence:* RUN.md and `run/` — the epic's tasks, «Когда вернуться» of Д5–Д7, and Д16; `model.go` and the golden vectors of `testdata/`; CLAUDE.md, README.md and [architecture.md](architecture.md).
 
-## The `spec` tag v0.12.0
-
-**R23. The move to `spec` v0.12.0 holds no decision of its own in force; what it brought is its commit and `spec`'s release.**
-
 ## The exploration of E3
 
 **R24. Three candidates went into `sim`'s first judgement, `model-1`, all in the group `forgets`, without a target and without a new field: `g10` — `stabilityGrowth` 10 instead of 15; `halve035` — the base of the division of τ 0.35 instead of 0.5; `forget-set` — both. The judgement ended with an exit: all three beat the base by the estimate, but each fails checks "no worse", all three the catching up after a break, `M3.settle` on F-break; so the base stays, g = 15 and the halving of τ, and the numbers stay in Д6. The exploration rejected the other numbers of Д5–Д7, and the harness does not measure the guessing of `predicate`.** The runs are measurements 12.1 and 12.2, the judgement measurements 12.3 and `sim`'s report [judgements/model-1/](https://github.com/altnovatrail/sim/tree/0364b40/judgements/model-1).
@@ -487,14 +461,6 @@
 - the move and the gate as one task: each has its own check and its own risk — the move releases a patch with the same code, and the gate may turn red through no fault of the code.
 
 — *Consequence:* RUN.md, `run/EPICS.md`, `run/QUESTIONS.md`, `run/DEBT.md`; CLAUDE.md, README.md.
-
-## The `spec` tag v0.14.0
-
-**R26. The move to `spec` v0.14.0 holds no decision of its own in force; what it brought is its commit and `spec`'s release.**
-
-## The `spec` tag v0.15.0
-
-**R27. The move to `spec` v0.15.0 holds no decision of its own in force; what it brought is its commit and `spec`'s release.**
 
 ## Format 0.4 in the model
 
@@ -561,7 +527,7 @@
 - a step without forgetting — P without retention and w = 1: it catches up faster on `F-break`, but on populations without a fall it takes forgetting for a fall of the level and θ goes below the truth, breaking the error of the estimate on four of the five other `F-` of olympiad maths and on `F-C1` of school maths (measurements 13);
 - w = 1 for each answer: it catches up even more slowly, since w also damps a correct answer after a pause, which at a low P would pull θ up;
 - exploring numbers that speed forgetting up without the forgetting of the level: they always delay catching up;
-- a row «в реестр spec» for `sim` about the law of the truth of `F-break`: the delay comes from the numbers themselves;
+- a row «For spec's registers» for `sim` about the law of the truth of `F-break`: the delay comes from the numbers themselves;
 - a new state field — a separate step of θ after a pause that touches neither n nor v: needed only if the price of n failed "not worse", which the exploration did not show; it would be a new state kind and a recomputation of `api`'s cache, the author's to decide;
 - a field "time of the module's last practice": it is derived from the skills;
 - small runs of 300 learners: the tolerance of `M3.settle` there is wider than the difference itself (measurements 13);
@@ -595,10 +561,6 @@ The numbers of the start (Д5) and ρ and τ₀ (Д6, Д7) were not explored: th
 - the rule before the check "no answers", as the exploration's variant had it: a piece of evidence without answers after a pause would narrow n, while such evidence must change nothing.
 
 — *Consequence:* `step.go`, `model.go` and the tests, `testdata/`; `run/DEBT.md`, Д5–Д7; [architecture.md](architecture.md).
-
-## The tag v0.16.3 of `spec`
-
-**R33. The move to `spec` v0.16.3 holds no decision of its own in force; what it brought is its commit and `spec`'s release.**
 
 ## The shared workflows of `.github` v0.1.24
 
@@ -667,10 +629,6 @@ The numbers of the start (Д5) and ρ and τ₀ (Д6, Д7) were not explored: th
 
 — *Consequence:* the documents are outside the release's `paths`, so a merge releases no tag. — RUN.md; `run/EPICS.md`, `run/QUESTIONS.md`, `run/DEBT.md`, Д6; [architecture.md](architecture.md); [plan/E7.md](plan/E7.md).
 
-## The tag v0.18.3 of `spec`
-
-**R38. The move to `spec` v0.18.3 holds no decision of its own in force; what it brought is its commit and `spec`'s release.**
-
 ## The plan's layout of `spec`'s template v0.18.3
 
 **R39. The work plan stands in the layout of `spec`'s template. RUN.md holds its rules and the current epic: the opening, Rules, Epics and the heading of table 1 in English, terse, for the session; the epic's description, its table of tasks and the bodies of tasks in Russian. Tables 2, 3 and 4 are `run/EPICS.md`, `run/QUESTIONS.md` and `run/DEBT.md`, and the open tasks outside an epic are `run/TASKS.md`, their openings and rows in English; no table stays in RUN.md or at the root. A done task's gist sentence goes to the archive with its body. The rules are the template's text, so that the next tag's template compares line by line — rule 4 keeps its items on the browser and AI too —, but for these differences: rule 2 names the rules of the parts; rule 6 points to CLAUDE.md for what `docs-check-repo` checks; rule 7 names the branches of an epic that the executor takes to the merge; the opening says what the component "has deliberately deferred", not "has still to decide", since all that the card left to decide is decided, and has no sentence on the first epic; the language line and rule 10 name the current epic's description and rows in Russian.** `docs-check` reads table 3 from `run/QUESTIONS.md` and table 4 from `run/DEBT.md`.
@@ -687,7 +645,7 @@ The numbers of the start (Д5) and ρ and τ₀ (Д6, Д7) were not explored: th
 
 ## Epic E8
 
-**R40. The round of fairness by the grade — candidates that bring `M11.same` of `D-grade5` and `D-grade1` up to `sim`'s bound 0.90 under the model's criterion as is — ended with its exit: no set of the model's numbers of the start and the step holds the criterion, and its drafts and `sim`'s judgement `model-fair-1` are deferred, `[?]`, until there are 100 children, when long runs of fitting constants on `sim` come back. In their place stand the three rules in place of a calibration, built here, with `engine` unchanged, and `spec`'s data protection impact assessment, `spec/docs/dpia.md`, accepts the residual risk. A round returned to keeps the order: an analysis of the cause with a measurement, the gate on the tag of `sim` that holds the judgement's criterion, the exploration at the size of the deciding run on that tag, the drafts, the judgement, and the outcome for the impact assessment as a task of its own.** The cause and the sets are measurements 5 and 7. On a return the judgement waits for `sim`'s judgement of the candidate's commit, by `CANDIDATE_LEARNER_MODEL`, and only its merge for a tag of `sim` with the chosen one's bands; a candidate changes numbers or a rule, and a new field — a new kind of state and a recomputation of `api`'s cache — comes only by the author's answer to a row of table 3 in the planning of the drafts; a start by the grade other than `spec`'s rule is a row «в реестр spec» written before its draft, and the judgement merges it only after `spec`'s answer.
+**R40. The round of fairness by the grade — candidates that bring `M11.same` of `D-grade5` and `D-grade1` up to `sim`'s bound 0.90 under the model's criterion as is — ended with its exit: no set of the model's numbers of the start and the step holds the criterion, and its drafts and `sim`'s judgement `model-fair-1` are deferred, `[?]`, until there are 100 children, when long runs of fitting constants on `sim` come back. In their place stand the three rules in place of a calibration, built here, with `engine` unchanged, and `spec`'s data protection impact assessment, `spec/docs/dpia.md`, accepts the residual risk. A round returned to keeps the order: an analysis of the cause with a measurement, the gate on the tag of `sim` that holds the judgement's criterion, the exploration at the size of the deciding run on that tag, the drafts, the judgement, and the outcome for the impact assessment as a task of its own.** The cause and the sets are measurements 5 and 7. On a return the judgement waits for `sim`'s judgement of the candidate's commit, by `CANDIDATE_LEARNER_MODEL`, and only its merge for a tag of `sim` with the chosen one's bands; a candidate changes numbers or a rule, and a new field — a new kind of state and a recomputation of `api`'s cache — comes only by the author's answer to a row of table 3 in the planning of the drafts; a start by the grade other than `spec`'s rule is a row «For spec's registers» written before its draft, and the judgement merges it only after `spec`'s answer.
 
 — *Why:*
 - `sim`'s evaluation leaves to this repository why the start above the truth is left more slowly; without the cause an exploration guesses which numbers to move, and `sim` no longer judges a candidate without a cause;
@@ -750,7 +708,7 @@ The numbers of the start (Д5) and ρ and τ₀ (Д6, Д7) were not explored: th
 
 ## The speed of CI and the tag v0.18.4 of `spec`
 
-**R43. CI is fast, and what its checks prove stays the same. `ci-test` runs the tests twice, each a check of its own: `go test -race`, then the coverage with `-covermode=set`. The gate is four jobs "Gate / part k", each `sim`'s `just gate-part k 4`, and after them the check "Gate", `just gate-check bands`, all on `ubuntu-24.04-arm`, with `sim`'s cache of Go by the steps of `sim`'s `gate.yml` word for word. "Proto" takes the image of the stage `toolchain` by the restore and the script of the image steps of `.github`'s composite action `toolchain` word for word, with `SAVE` `"false"`, and no cache of Go. `.devcontainer/` is the output of `spec`'s template, with the stage `toolchain-core`, in which the release builds and which `toolchain` adds nothing to.** How the jobs run is in `.github/workflows/ci.yml`, the `justfile` and [architecture.md](architecture.md).
+**R43. CI is fast, and what its checks prove stays the same. `ci-test` runs the tests twice, each a check of its own: `go test -race`, then the coverage with `-covermode=set`. The gate is four jobs "Gate / part k", each `sim`'s `just gate-part k 4`, and after them the check "Gate", `just gate-check bands`, all on `ubuntu-24.04-arm`, with `sim`'s cache of Go by the steps of `sim`'s `gate.yml` word for word. "Proto" takes the image of the stage `toolchain` by `.github`'s composite action `toolchain`, without its save and with no cache of Go, and the jobs of the gate take `sim`'s by the same action. `.devcontainer/` is the output of `spec`'s template, with the stage `toolchain-core`, in which the release builds and which `toolchain` adds nothing to.** How the jobs run is in `.github/workflows/ci.yml`, the `justfile` and [architecture.md](architecture.md).
 
 — *Why:*
 - the gate was the longest path of CI, and `-race` with `-covermode=atomic` in one run took four times the two runs apart (measurements 3.1 spec; measurements 8);
@@ -764,15 +722,11 @@ The numbers of the start (Д5) and ρ and τ₀ (Д6, Д7) were not explored: th
 - the two runs of `ci-test` at once: both use the runner's processors, and two outputs at once would mix in the log;
 - `sim`'s `gate.yml` called by its tag: its check is "Gate / <name>", not "Gate", so the ruleset of `main`, a setting outside the repository, would change, or a job "Gate" after it would add a job to the path; the gate stays a job of the caller's own, as `engine` keeps it;
 - the gate on amd64 or on both: amd64 is slower by about a minute, and both would repeat what `sim`'s CI holds;
-- the composite action `toolchain` itself in "Proto": it is for a job that runs Go, and would take the caches of Go and save the image on `main`;
+- the steps of the composite action copied into "Proto" and the jobs of the gate: a release of `.github` that changes them would reach the copies only by hand, and a copy with another key builds the image on every run;
 - a save of the image by "Proto": `go.yml`'s job `toolchain` saves the same key on a push to `main`, and a second save would race it for nothing;
 - "Proto" in `toolchain-core`: the two stages hold the same here, and `go.yml` keeps one entry of `toolchain` for every job, which "Proto" shares.
 
 — *Consequence:* `.devcontainer/Dockerfile`, the `justfile` and `.github/workflows/release.yml` are in the release's `paths`, so a change of them releases a patch with the same code and schema. The parts of the gate are no required check, and "Gate" keeps its name in the ruleset of `main`. — `justfile`; `.github/workflows/`; `.devcontainer/`; `spec/`; CLAUDE.md, README.md, RUN.md; [architecture.md](architecture.md); [.claude/rules/ci.md](../.claude/rules/ci.md); [sources.md](sources.md); [measurements.md](measurements.md); `docs/decisions.md`; [plan/E8.md](plan/E8.md).
-
-## The tag v0.18.6 of `spec`
-
-**R44. The move to `spec` v0.18.6 holds no decision of its own in force; what it brought is its commit and `spec`'s release.**
 
 ## The three rules in place of a calibration
 
@@ -802,10 +756,6 @@ The numbers of the start (Д5) and ρ and τ₀ (Д6, Д7) were not explored: th
 
 — *Consequence:* what the model computes changes, so "Gate" stands on the bands `sim` recorded for this change. — `rules.go`, `model.go`, `evidence.go`, `state.go`, `readout.go`, the codec; `proto/`; `testdata/` — the golden files, the golden log `rules` and the golden correction `testdata/wire/correction.binpb`; `.github/workflows/ci.yml`; [architecture.md](architecture.md); [measurements.md](measurements.md); CLAUDE.md, README.md; `docs/decisions.md`; [run/DEBT.md](../run/DEBT.md); [run/QUESTIONS.md](../run/QUESTIONS.md); [plan/E8.md](plan/E8.md).
 
-## The tag v0.18.14 of `spec`
-
-**R46. The move to `spec` v0.18.14 holds no decision of its own in force; what it brought is its commit and `spec`'s release.**
-
 ## The context of E8's sessions
 
 **R47. E8's sessions carried more context a call than E7's because they were longer, not because of the documents: over each session's first 80 main calls E8 carried less than E7, what entered from the documents was E7's in size, and three long sessions are the whole excess over the reference (measurements 4, 10). So the length of a session is no reason to change `docs-budgets.json`, the order of reading that RUN.md sets or the documents. How to wait for a long run and the figure an analysis by `spec`'s threshold begins with are `spec`'s: a run longer than a few minutes goes to the background, as the shared rules say, and `tokens-report` prints the context of each session's first 80 main calls.**
@@ -823,10 +773,6 @@ The numbers of the start (Д5) and ρ and τ₀ (Д6, Д7) were not explored: th
 - E8 as a new reference — the reference is this repository's first row of at least 300 main calls after the translation of `docs/` into English, E7's (measurements 1.9 spec), and a threshold met by length is no reason to move it.
 
 — *Consequence:* nothing changes in the code, the tests, CI, the container or the budgets. — [measurements.md](measurements.md); `docs/decisions.md`; `docs-budgets.json`; RUN.md; [run/QUESTIONS.md](../run/QUESTIONS.md); [plan/E8.md](plan/E8.md).
-
-## The tag v0.18.27 of `spec`
-
-**R48. The move to `spec` v0.18.27 and to `.github` v0.1.33 holds no decision of its own in force; what it brought is its commit and the two releases.**
 
 ## The goal for the tutor
 
